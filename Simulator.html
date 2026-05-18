@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experimental vs Theoretical Probability</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes flipAnim { 0% { transform: rotateY(0deg) scale(1); } 50% { transform: rotateY(90deg) scale(1.1); } 100% { transform: rotateY(0deg) scale(1); } }
+        @keyframes rollAnim { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.2); } 100% { transform: rotate(360deg) scale(1); } }
+        .anim-flip { animation: flipAnim 0.2s ease-in-out; }
+        .anim-roll { animation: rollAnim 0.2s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans p-2 md:p-6 flex flex-col items-center h-screen overflow-hidden">
+    <a href="index.html" id="back-btn" class="absolute top-4 left-4 bg-slate-200 text-slate-700 px-3 py-1 rounded hover:bg-slate-300 transition text-sm font-semibold flex items-center gap-2 z-50">&larr; Back to Dashboard</a>
+    <script>
+        try { if (window.self !== window.top) document.getElementById('back-btn').style.display = 'none'; } 
+        catch (e) { document.getElementById('back-btn').style.display = 'none'; }
+    </script>
+    <div class="w-full text-center mb-2 md:mb-4 flex-shrink-0">
+        <h1 class="text-xl md:text-3xl font-bold text-slate-800 mb-1">Experimental Probability Simulator</h1>
+        <p class="text-xs md:text-sm text-slate-500">Compare experimental outcomes to theoretical probabilities as the number of trials increases.</p>
+    </div>
+
+    <div class="max-w-7xl w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 flex-1 min-h-0">
+        
+        <!-- COIN SIMULATOR -->
+        <div class="bg-white p-4 md:p-6 rounded-xl shadow-lg border border-slate-200 flex flex-col h-full min-h-0">
+            <div class="flex justify-between items-center mb-3 md:mb-6 flex-shrink-0">
+                <h2 class="text-xl md:text-2xl font-bold text-blue-600">Coin Toss</h2>
+                <div id="coin-visual" class="w-16 h-16 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-full flex items-center justify-center text-3xl font-black text-yellow-900 shadow-inner border-4 border-yellow-400">H</div>
+            </div>
+            
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button onclick="flipCoin(1)" class="flex-1 bg-blue-100 text-blue-700 px-3 py-2 rounded font-semibold hover:bg-blue-200 transition">Flip 1x</button>
+                <button onclick="flipCoin(10)" class="flex-1 bg-blue-100 text-blue-700 px-3 py-2 rounded font-semibold hover:bg-blue-200 transition">Flip 10x</button>
+                <button onclick="flipCoin(100)" class="flex-1 bg-blue-100 text-blue-700 px-3 py-2 rounded font-semibold hover:bg-blue-200 transition">Flip 100x</button>
+                <button onclick="flipCoin(1000)" class="flex-1 bg-blue-600 text-white px-3 py-2 rounded font-semibold hover:bg-blue-700 transition shadow">Flip 1,000x</button>
+            </div>
+            <div class="grid grid-cols-3 gap-4 mb-6 text-center flex-shrink-0">
+                <div class="bg-slate-100 p-3 rounded-lg">
+                    <div class="text-xs text-slate-500 uppercase tracking-wide">Flips</div>
+                    <div id="total-flips" class="text-xl font-bold text-slate-800">0</div>
+                </div>
+                <div class="bg-blue-50 p-3 rounded-lg border border-blue-100">
+                    <div class="text-xs text-blue-500 uppercase tracking-wide">Heads</div>
+                    <div id="heads-count" class="text-xl font-bold text-blue-700">0</div>
+                </div>
+                <div class="bg-slate-100 p-3 rounded-lg">
+                    <div class="text-xs text-slate-500 uppercase tracking-wide">Tails</div>
+                    <div id="tails-count" class="text-xl font-bold text-slate-600">0</div>
+                </div>
+            </div>
+
+            <div class="mt-auto">
+                <div class="flex justify-between items-end text-sm text-slate-600 mb-1">
+                    <span>P(Heads): <strong id="prob-heads" class="text-blue-600 text-lg">0.000</strong></span>
+                    <span class="text-xs">Theoretical: 0.5</span>
+                </div>
+                <div class="relative w-full h-8 bg-slate-200 rounded overflow-hidden mb-4">
+                    <div class="absolute top-0 bottom-0 left-1/2 w-0.5 bg-slate-800 z-10"></div>
+                    <div id="prob-bar" class="absolute top-0 bottom-0 left-0 bg-blue-500 transition-all duration-300 w-0"></div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="exportCoin()" class="flex-1 bg-blue-50 text-blue-600 border border-blue-200 px-4 py-2 rounded font-semibold hover:bg-blue-100 transition">Export to Excel</button>
+                    <button onclick="resetCoin()" class="flex-1 bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded font-semibold hover:bg-red-100 transition">Reset Coin</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DICE SIMULATOR -->
+        <div class="bg-white p-4 md:p-6 rounded-xl shadow-lg border border-slate-200 flex flex-col h-full min-h-0">
+            <div class="flex justify-between items-center mb-3 md:mb-6 flex-shrink-0">
+                <h2 class="text-xl md:text-2xl font-bold text-emerald-600">Die Roll</h2>
+                <div id="die-visual" class="w-16 h-16 bg-white rounded-xl flex items-center justify-center text-5xl shadow-md border-2 border-slate-200 text-slate-800 leading-none pb-1">&#x2680;</div>
+            </div>
+            
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button onclick="rollDice(1)" class="flex-1 bg-emerald-100 text-emerald-700 px-3 py-2 rounded font-semibold hover:bg-emerald-200 transition">Roll 1x</button>
+                <button onclick="rollDice(10)" class="flex-1 bg-emerald-100 text-emerald-700 px-3 py-2 rounded font-semibold hover:bg-emerald-200 transition">Roll 10x</button>
+                <button onclick="rollDice(100)" class="flex-1 bg-emerald-100 text-emerald-700 px-3 py-2 rounded font-semibold hover:bg-emerald-200 transition">Roll 100x</button>
+                <button onclick="rollDice(1000)" class="flex-1 bg-emerald-600 text-white px-3 py-2 rounded font-semibold hover:bg-emerald-700 transition shadow">Roll 1,000x</button>
+            </div>
+
+            <div class="flex justify-between items-end text-sm text-slate-600 mb-2">
+                <span>Total Rolls: <strong id="total-rolls" class="text-slate-800 text-lg">0</strong></span>
+                <span class="text-xs">Theoretical P(any side) ≈ 16.67%</span>
+            </div>
+
+            <div class="space-y-2 md:space-y-3 mb-4 overflow-y-auto flex-1 min-h-0 pr-2">
+                <!-- Generates bars for 1-6 -->
+                <script>
+                    for(let i=1; i<=6; i++) {
+                        document.write(`
+                            <div class="flex items-center gap-3">
+                                <span class="font-bold text-slate-500 w-4">${i}</span>
+                                <div class="relative flex-1 h-5 bg-slate-100 rounded overflow-hidden border border-slate-200">
+                                    <div class="absolute top-0 bottom-0 left-[16.67%] w-0.5 bg-emerald-800 z-10 opacity-50"></div>
+                                    <div id="dice-bar-${i}" class="absolute top-0 bottom-0 left-0 bg-emerald-400 transition-all duration-300 w-0"></div>
+                                </div>
+                                <span id="dice-pct-${i}" class="text-xs font-mono w-12 text-right text-slate-600">0.0%</span>
+                            </div>
+                        `);
+                    }
+                </script>
+            </div>
+
+            <div class="mt-auto">
+                <div class="flex gap-2">
+                    <button onclick="exportDice()" class="flex-1 bg-emerald-50 text-emerald-600 border border-emerald-200 px-4 py-2 rounded font-semibold hover:bg-emerald-100 transition">Export to Excel</button>
+                    <button onclick="resetDice()" class="flex-1 bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded font-semibold hover:bg-red-100 transition">Reset Die</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD DRAW SIMULATOR -->
+        <div class="bg-white p-4 md:p-6 rounded-xl shadow-lg border border-slate-200 flex flex-col h-full min-h-0">
+            <div class="flex justify-between items-center mb-3 md:mb-6 flex-shrink-0">
+                <h2 class="text-xl md:text-2xl font-bold text-purple-600">Card Draw</h2>
+                <!-- Beautiful Playing Card UI -->
+                <div id="card-visual" class="w-12 h-16 bg-white rounded-lg flex flex-col items-center justify-between p-1 shadow-md border border-slate-300 text-slate-800 font-bold transition-all duration-300 transform">
+                    <div id="card-top-left" class="text-xs leading-none self-start">A</div>
+                    <div id="card-center" class="text-2xl leading-none">&#x2660;</div>
+                    <div id="card-bottom-right" class="text-xs leading-none self-end rotate-180">A</div>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-2 mb-4 flex-shrink-0">
+                <button onclick="drawCard(1)" class="flex-1 bg-purple-100 text-purple-700 px-3 py-2 rounded font-semibold hover:bg-purple-200 transition text-sm">Draw 1x</button>
+                <button onclick="drawCard(10)" class="flex-1 bg-purple-100 text-purple-700 px-3 py-2 rounded font-semibold hover:bg-purple-200 transition text-sm">Draw 10x</button>
+                <button onclick="drawCard(100)" class="flex-1 bg-purple-100 text-purple-700 px-3 py-2 rounded font-semibold hover:bg-purple-200 transition text-sm">Draw 100x</button>
+                <button onclick="drawCard(1000)" class="flex-1 bg-purple-600 text-white px-3 py-2 rounded font-semibold hover:bg-purple-700 transition shadow text-sm">Draw 1,000x</button>
+            </div>
+
+            <div class="flex justify-between items-end text-sm text-slate-600 mb-2 flex-shrink-0">
+                <span>Total Draws: <strong id="total-draws" class="text-slate-800 text-lg">0</strong></span>
+                <span class="text-xs">With Replacement</span>
+            </div>
+
+            <!-- Stats scroll container -->
+            <div class="space-y-2 md:space-y-3 mb-4 overflow-y-auto flex-1 min-h-0 pr-2">
+                <!-- P(Ace) -->
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-slate-500 w-24 text-sm">P(Ace)</span>
+                    <div class="relative flex-1 h-5 bg-slate-100 rounded overflow-hidden border border-slate-200">
+                        <div class="absolute top-0 bottom-0 left-[7.69%] w-0.5 bg-purple-800 z-10 opacity-40"></div>
+                        <div id="card-bar-ace" class="absolute top-0 bottom-0 left-0 bg-purple-400 transition-all duration-300 w-0"></div>
+                    </div>
+                    <span id="card-pct-ace" class="text-sm font-mono w-12 text-right text-slate-600">0.0%</span>
+                </div>
+                <!-- P(Red Card) -->
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-slate-500 w-24 text-sm">P(Red Card)</span>
+                    <div class="relative flex-1 h-5 bg-slate-100 rounded overflow-hidden border border-slate-200">
+                        <div class="absolute top-0 bottom-0 left-[50%] w-0.5 bg-purple-800 z-10 opacity-40"></div>
+                        <div id="card-bar-red" class="absolute top-0 bottom-0 left-0 bg-purple-400 transition-all duration-300 w-0"></div>
+                    </div>
+                    <span id="card-pct-red" class="text-sm font-mono w-12 text-right text-slate-600">0.0%</span>
+                </div>
+                <!-- P(Black Card) -->
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-slate-500 w-24 text-sm">P(Black Card)</span>
+                    <div class="relative flex-1 h-5 bg-slate-100 rounded overflow-hidden border border-slate-200">
+                        <div class="absolute top-0 bottom-0 left-[50%] w-0.5 bg-purple-800 z-10 opacity-40"></div>
+                        <div id="card-bar-black" class="absolute top-0 bottom-0 left-0 bg-purple-400 transition-all duration-300 w-0"></div>
+                    </div>
+                    <span id="card-pct-black" class="text-sm font-mono w-12 text-right text-slate-600">0.0%</span>
+                </div>
+                <!-- P(Heart) -->
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-slate-500 w-24 text-sm">P(Heart)</span>
+                    <div class="relative flex-1 h-5 bg-slate-100 rounded overflow-hidden border border-slate-200">
+                        <div class="absolute top-0 bottom-0 left-[25%] w-0.5 bg-purple-800 z-10 opacity-40"></div>
+                        <div id="card-bar-heart" class="absolute top-0 bottom-0 left-0 bg-purple-400 transition-all duration-300 w-0"></div>
+                    </div>
+                    <span id="card-pct-heart" class="text-sm font-mono w-12 text-right text-slate-600">0.0%</span>
+                </div>
+                <!-- P(Diamond) -->
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-slate-500 w-24 text-sm">P(Diamond)</span>
+                    <div class="relative flex-1 h-5 bg-slate-100 rounded overflow-hidden border border-slate-200">
+                        <div class="absolute top-0 bottom-0 left-[25%] w-0.5 bg-purple-800 z-10 opacity-40"></div>
+                        <div id="card-bar-diamond" class="absolute top-0 bottom-0 left-0 bg-purple-400 transition-all duration-300 w-0"></div>
+                    </div>
+                    <span id="card-pct-diamond" class="text-sm font-mono w-12 text-right text-slate-600">0.0%</span>
+                </div>
+                <!-- P(Club) -->
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-slate-500 w-24 text-sm">P(Club)</span>
+                    <div class="relative flex-1 h-5 bg-slate-100 rounded overflow-hidden border border-slate-200">
+                        <div class="absolute top-0 bottom-0 left-[25%] w-0.5 bg-purple-800 z-10 opacity-40"></div>
+                        <div id="card-bar-club" class="absolute top-0 bottom-0 left-0 bg-purple-400 transition-all duration-300 w-0"></div>
+                    </div>
+                    <span id="card-pct-club" class="text-sm font-mono w-12 text-right text-slate-600">0.0%</span>
+                </div>
+                <!-- P(Spade) -->
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-slate-500 w-24 text-sm">P(Spade)</span>
+                    <div class="relative flex-1 h-5 bg-slate-100 rounded overflow-hidden border border-slate-200">
+                        <div class="absolute top-0 bottom-0 left-[25%] w-0.5 bg-purple-800 z-10 opacity-40"></div>
+                        <div id="card-bar-spade" class="absolute top-0 bottom-0 left-0 bg-purple-400 transition-all duration-300 w-0"></div>
+                    </div>
+                    <span id="card-pct-spade" class="text-sm font-mono w-12 text-right text-slate-600">0.0%</span>
+                </div>
+                <!-- P(Face Card) -->
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-slate-500 w-24 text-sm">P(Face Card)</span>
+                    <div class="relative flex-1 h-5 bg-slate-100 rounded overflow-hidden border border-slate-200">
+                        <div class="absolute top-0 bottom-0 left-[23.08%] w-0.5 bg-purple-800 z-10 opacity-40"></div>
+                        <div id="card-bar-face" class="absolute top-0 bottom-0 left-0 bg-purple-400 transition-all duration-300 w-0"></div>
+                    </div>
+                    <span id="card-pct-face" class="text-sm font-mono w-12 text-right text-slate-600">0.0%</span>
+                </div>
+                <!-- P(Number Card) -->
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-slate-500 w-24 text-sm">P(Number Card)</span>
+                    <div class="relative flex-1 h-5 bg-slate-100 rounded overflow-hidden border border-slate-200">
+                        <div class="absolute top-0 bottom-0 left-[69.23%] w-0.5 bg-purple-800 z-10 opacity-40"></div>
+                        <div id="card-bar-number" class="absolute top-0 bottom-0 left-0 bg-purple-400 transition-all duration-300 w-0"></div>
+                    </div>
+                    <span id="card-pct-number" class="text-sm font-mono w-12 text-right text-slate-600">0.0%</span>
+                </div>
+            </div>
+
+            <div class="mt-auto">
+                <div class="flex gap-2">
+                    <button onclick="exportCards()" class="flex-1 bg-purple-50 text-purple-600 border border-purple-200 px-4 py-2 rounded font-semibold hover:bg-purple-100 transition">Export to Excel</button>
+                    <button onclick="resetCards()" class="flex-1 bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded font-semibold hover:bg-red-100 transition">Reset Deck</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- COIN LOGIC ---
+        let heads = 0, tails = 0, coinTotal = 0;
+
+        function flipCoin(times) {
+            let lastFlip = '';
+            for(let i=0; i<times; i++) {
+                if(Math.random() < 0.5) { heads++; lastFlip = 'H'; }
+                else { tails++; lastFlip = 'T'; }
+            }
+            coinTotal += times;
+            
+            try {
+                if (window.parent && typeof window.parent.addSimulatorStats === 'function') {
+                    window.parent.addSimulatorStats('coin', times);
+                }
+            } catch (e) {
+                console.warn("Cross-frame stats sync blocked by browser security (standard for local file:// access):", e);
+            }
+            
+            const visual = document.getElementById('coin-visual');
+            visual.innerText = lastFlip;
+            visual.classList.remove('anim-flip');
+            void visual.offsetWidth; // trigger reflow
+            visual.classList.add('anim-flip');
+            
+            updateCoinUI();
+        }
+
+        function resetCoin() {
+            heads = 0; tails = 0; coinTotal = 0;
+            document.getElementById('coin-visual').innerText = 'H';
+            updateCoinUI();
+            try {
+                if (window.parent && typeof window.parent.resetSimulatorStats === 'function') {
+                    window.parent.resetSimulatorStats('coin');
+                }
+            } catch (e) {
+                console.warn("Cross-frame stats reset blocked by browser security (standard for local file:// access):", e);
+            }
+        }
+
+        function updateCoinUI() {
+            document.getElementById('total-flips').innerText = coinTotal;
+            document.getElementById('heads-count').innerText = heads;
+            document.getElementById('tails-count').innerText = tails;
+            
+            let pHeads = coinTotal === 0 ? 0 : heads / coinTotal;
+            document.getElementById('prob-heads').innerText = pHeads.toFixed(3);
+            document.getElementById('prob-bar').style.width = (pHeads * 100) + '%';
+        }
+
+        // --- DICE LOGIC ---
+        let diceTotal = 0;
+        let diceCounts = [0, 0, 0, 0, 0, 0];
+        const diceFaces = ['&#x2680;', '&#x2681;', '&#x2682;', '&#x2683;', '&#x2684;', '&#x2685;']; // Unicode dice 1-6
+
+        function rollDice(times) {
+            let lastRoll = 0;
+            for(let i=0; i<times; i++) {
+                lastRoll = Math.floor(Math.random() * 6);
+                diceCounts[lastRoll]++;
+            }
+            diceTotal += times;
+            
+            try {
+                if (window.parent && typeof window.parent.addSimulatorStats === 'function') {
+                    window.parent.addSimulatorStats('dice', times);
+                }
+            } catch (e) {
+                console.warn("Cross-frame stats sync blocked by browser security (standard for local file:// access):", e);
+            }
+            
+            const visual = document.getElementById('die-visual');
+            visual.innerHTML = diceFaces[lastRoll];
+            visual.classList.remove('anim-roll');
+            void visual.offsetWidth; // trigger reflow
+            visual.classList.add('anim-roll');
+            
+            updateDiceUI();
+        }
+
+        function resetDice() {
+            diceTotal = 0;
+            diceCounts = [0, 0, 0, 0, 0, 0];
+            document.getElementById('die-visual').innerHTML = diceFaces[0];
+            updateDiceUI();
+            try {
+                if (window.parent && typeof window.parent.resetSimulatorStats === 'function') {
+                    window.parent.resetSimulatorStats('dice');
+                }
+            } catch (e) {
+                console.warn("Cross-frame stats reset blocked by browser security (standard for local file:// access):", e);
+            }
+        }
+
+        function updateDiceUI() {
+            document.getElementById('total-rolls').innerText = diceTotal;
+            
+            for(let i=0; i<6; i++) {
+                let prob = diceTotal === 0 ? 0 : (diceCounts[i] / diceTotal) * 100;
+                document.getElementById(`dice-bar-${i+1}`).style.width = prob + '%';
+                document.getElementById(`dice-pct-${i+1}`).innerText = prob.toFixed(1) + '%';
+            }
+        }
+
+        // --- CARD DRAW LOGIC ---
+        const suitsList = ['hearts', 'diamonds', 'clubs', 'spades'];
+        const suitGlyphs = { hearts: '&hearts;', diamonds: '&diams;', clubs: '&clubs;', spades: '&spades;' };
+        const ranksList = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        
+        let cardTotal = 0;
+        let cardCounts = {
+            ace: 0,
+            red: 0,
+            black: 0,
+            heart: 0,
+            diamond: 0,
+            club: 0,
+            spade: 0,
+            face: 0,
+            number: 0
+        };
+
+        function drawCard(times) {
+            let lastSuit = 'spades';
+            let lastRank = 'A';
+            
+            for(let i=0; i<times; i++) {
+                const suitIndex = Math.floor(Math.random() * 4);
+                const rankIndex = Math.floor(Math.random() * 13);
+                const suit = suitsList[suitIndex];
+                const rank = ranksList[rankIndex];
+                
+                lastSuit = suit;
+                lastRank = rank;
+                
+                // Ace
+                if (rank === 'A') cardCounts.ace++;
+                
+                // Red / Black
+                if (suit === 'hearts' || suit === 'diamonds') cardCounts.red++;
+                else cardCounts.black++;
+                
+                // Suits
+                if (suit === 'hearts') cardCounts.heart++;
+                else if (suit === 'diamonds') cardCounts.diamond++;
+                else if (suit === 'clubs') cardCounts.club++;
+                else if (suit === 'spades') cardCounts.spade++;
+                
+                // Face Card
+                if (['J', 'Q', 'K'].includes(rank)) cardCounts.face++;
+                
+                // Number Card (2 through 10)
+                if (['2', '3', '4', '5', '6', '7', '8', '9', '10'].includes(rank)) cardCounts.number++;
+            }
+            cardTotal += times;
+            
+            // Notify parent dashboard if inside an iframe
+            try {
+                if (window.parent && typeof window.parent.addSimulatorStats === 'function') {
+                    window.parent.addSimulatorStats('cards', times);
+                }
+            } catch (e) {
+                console.warn("Cross-frame stats sync blocked by browser security:", e);
+            }
+            
+            // Update Card visual
+            const isRed = lastSuit === 'hearts' || lastSuit === 'diamonds';
+            const visual = document.getElementById('card-visual');
+            const topLeft = document.getElementById('card-top-left');
+            const center = document.getElementById('card-center');
+            const bottomRight = document.getElementById('card-bottom-right');
+            
+            topLeft.innerText = lastRank;
+            center.innerHTML = suitGlyphs[lastSuit];
+            bottomRight.innerText = lastRank;
+            
+            if (isRed) {
+                visual.className = "w-12 h-16 bg-white rounded-lg flex flex-col items-center justify-between p-1 shadow-md border border-red-300 text-red-600 font-bold transition-all duration-300 transform scale-105";
+            } else {
+                visual.className = "w-12 h-16 bg-white rounded-lg flex flex-col items-center justify-between p-1 shadow-md border border-slate-300 text-slate-800 font-bold transition-all duration-300 transform scale-105";
+            }
+            
+            // Trigger quick scale effect
+            setTimeout(() => {
+                if (isRed) {
+                    visual.className = "w-12 h-16 bg-white rounded-lg flex flex-col items-center justify-between p-1 shadow-md border border-red-300 text-red-600 font-bold transition-all duration-300 transform";
+                } else {
+                    visual.className = "w-12 h-16 bg-white rounded-lg flex flex-col items-center justify-between p-1 shadow-md border border-slate-300 text-slate-800 font-bold transition-all duration-300 transform";
+                }
+            }, 150);
+            
+            updateCardUI();
+        }
+
+        function resetCards() {
+            cardTotal = 0;
+            cardCounts = { ace: 0, red: 0, black: 0, heart: 0, diamond: 0, club: 0, spade: 0, face: 0, number: 0 };
+            document.getElementById('card-top-left').innerText = 'A';
+            document.getElementById('card-center').innerHTML = '&#x2660;';
+            document.getElementById('card-bottom-right').innerText = 'A';
+            document.getElementById('card-visual').className = "w-12 h-16 bg-white rounded-lg flex flex-col items-center justify-between p-1 shadow-md border border-slate-300 text-slate-800 font-bold transition-all duration-300 transform";
+            updateCardUI();
+            
+            try {
+                if (window.parent && typeof window.parent.resetSimulatorStats === 'function') {
+                    window.parent.resetSimulatorStats('cards');
+                }
+            } catch (e) {
+                console.warn("Cross-frame stats reset blocked by browser security:", e);
+            }
+        }
+
+        function updateCardUI() {
+            document.getElementById('total-draws').innerText = cardTotal;
+            
+            const categories = ['ace', 'red', 'black', 'heart', 'diamond', 'club', 'spade', 'face', 'number'];
+            categories.forEach(cat => {
+                let prob = cardTotal === 0 ? 0 : (cardCounts[cat] / cardTotal) * 100;
+                document.getElementById(`card-bar-${cat}`).style.width = prob + '%';
+                document.getElementById(`card-pct-${cat}`).innerText = prob.toFixed(1) + '%';
+            });
+        }
+
+        function exportCoin() {
+            let prob = coinTotal === 0 ? 0 : (heads / coinTotal);
+            let html = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+            <head><style>
+                table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; }
+                th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+                th { background-color: #f8fafc; color: #1e293b; font-weight: bold; }
+                .title { background-color: #3b82f6; color: white; font-size: 16px; font-weight: bold; }
+                .highlight { background-color: #eff6ff; font-weight: bold; color: #1d4ed8; }
+            </style></head>
+            <body>
+                <table>
+                    <tr><th colspan="2" class="title">Coin Toss Simulation Results</th></tr>
+                    <tr><th>Metric</th><th>Value</th></tr>
+                    <tr><td>Total Flips</td><td>${coinTotal}</td></tr>
+                    <tr><td>Heads Count</td><td>${heads}</td></tr>
+                    <tr><td>Tails Count</td><td>${coinTotal - heads}</td></tr>
+                    <tr><th colspan="2">Probabilities</th></tr>
+                    <tr><td>Experimental P(Heads)</td><td class="highlight">${prob.toFixed(4)}</td></tr>
+                    <tr><td>Theoretical P(Heads)</td><td>0.5000</td></tr>
+                </table>
+            </body></html>`;
+            
+            let blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+            let url = URL.createObjectURL(blob);
+            let a = document.createElement('a');
+            a.href = url;
+            a.download = 'Coin_Simulation.xls';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function exportDice() {
+            let html = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+            <head><style>
+                table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; }
+                th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+                th { background-color: #f8fafc; color: #1e293b; font-weight: bold; }
+                .title { background-color: #10b981; color: white; font-size: 16px; font-weight: bold; }
+                .highlight { background-color: #ecfdf5; font-weight: bold; color: #047857; }
+            </style></head>
+            <body>
+                <table>
+                    <tr><th colspan="3" class="title">Die Roll Simulation Results</th></tr>
+                    <tr><th colspan="3">Total Rolls: ${diceTotal}</th></tr>
+                    <tr><th>Die Face</th><th>Count</th><th>Experimental Probability</th></tr>`;
+            
+            for(let i=0; i<6; i++) {
+                let prob = diceTotal === 0 ? 0 : (diceCounts[i] / diceTotal);
+                html += `<tr>
+                            <td>${i+1}</td>
+                            <td>${diceCounts[i]}</td>
+                            <td class="highlight">${(prob * 100).toFixed(2)}%</td>
+                         </tr>`;
+            }
+            
+            html += `
+                    <tr><th colspan="3">Theoretical P(any side) ≈ 16.67%</th></tr>
+                </table>
+            </body></html>`;
+            
+            let blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+            let url = URL.createObjectURL(blob);
+            let a = document.createElement('a');
+            a.href = url;
+            a.download = 'Dice_Simulation.xls';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function exportCards() {
+            let html = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+            <head><style>
+                table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; }
+                th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+                th { background-color: #f8fafc; color: #1e293b; font-weight: bold; }
+                .title { background-color: #8b5cf6; color: white; font-size: 16px; font-weight: bold; }
+                .highlight { background-color: #f5f3ff; font-weight: bold; color: #6d28d9; }
+            </style></head>
+            <body>
+                <table>
+                    <tr><th colspan="3" class="title">Card Draw Simulation Results</th></tr>
+                    <tr><th colspan="3">Total Draws: ${cardTotal}</th></tr>
+                    <tr><th>Event</th><th>Theoretical Probability</th><th>Experimental Probability</th></tr>`;
+            
+            const stats = [
+                { name: 'P(Ace)', theory: '7.69%', exp: cardTotal === 0 ? '0.00%' : ((cardCounts.ace / cardTotal) * 100).toFixed(2) + '%' },
+                { name: 'P(Red Card)', theory: '50.00%', exp: cardTotal === 0 ? '0.00%' : ((cardCounts.red / cardTotal) * 100).toFixed(2) + '%' },
+                { name: 'P(Black Card)', theory: '50.00%', exp: cardTotal === 0 ? '0.00%' : ((cardCounts.black / cardTotal) * 100).toFixed(2) + '%' },
+                { name: 'P(Heart)', theory: '25.00%', exp: cardTotal === 0 ? '0.00%' : ((cardCounts.heart / cardTotal) * 100).toFixed(2) + '%' },
+                { name: 'P(Diamond)', theory: '25.00%', exp: cardTotal === 0 ? '0.00%' : ((cardCounts.diamond / cardTotal) * 100).toFixed(2) + '%' },
+                { name: 'P(Club)', theory: '25.00%', exp: cardTotal === 0 ? '0.00%' : ((cardCounts.club / cardTotal) * 100).toFixed(2) + '%' },
+                { name: 'P(Spade)', theory: '25.00%', exp: cardTotal === 0 ? '0.00%' : ((cardCounts.spade / cardTotal) * 100).toFixed(2) + '%' },
+                { name: 'P(Face Card)', theory: '23.08%', exp: cardTotal === 0 ? '0.00%' : ((cardCounts.face / cardTotal) * 100).toFixed(2) + '%' },
+                { name: 'P(Number Card)', theory: '69.23%', exp: cardTotal === 0 ? '0.00%' : ((cardCounts.number / cardTotal) * 100).toFixed(2) + '%' }
+            ];
+            
+            stats.forEach(s => {
+                html += `<tr>
+                            <td>${s.name}</td>
+                            <td>${s.theory}</td>
+                            <td class="highlight">${s.exp}</td>
+                         </tr>`;
+            });
+            
+            html += `
+                </table>
+            </body></html>`;
+            
+            let blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+            let url = URL.createObjectURL(blob);
+            let a = document.createElement('a');
+            a.href = url;
+            a.download = 'Card_Simulation.xls';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probability Lab - MA80443 Section 4.2</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #534AB7;
+            --accent: #EF9F27;
+            --success: #3B6D11;
+            --danger: #A32D2D;
+            --light-gray: #f5f5f5;
+            --border-color: #ddd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: white;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .nav-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .nav-btn.active {
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+        }
+
+        .session-summary {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: auto;
+        }
+
+        .session-summary h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .reset-all-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 15px;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .reset-all-btn:hover {
+            background: #8a2525;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 30px;
+            max-width: calc(100% - 280px);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .section-header h2 {
+            font-size: 28px;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .section-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Coin Toss Section */
+        .coin-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .coin {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .coin.heads {
+            background: linear-gradient(145deg, var(--accent), #d68a1f);
+        }
+
+        .coin.tails {
+            background: linear-gradient(145deg, var(--primary), #453c9e);
+        }
+
+        .coin.flipping {
+            animation: flipCoin 0.6s ease-in-out;
+        }
+
+        @keyframes flipCoin {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #453c9e;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background: #d68a1f;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #8a2525;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2e560d;
+        }
+
+        select {
+            padding: 12px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .stats-panel {
+            background: var(--light-gray);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stats-panel h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .verdict {
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .verdict.good {
+            background: #d4edda;
+            color: var(--success);
+        }
+
+        .verdict.bad {
+            background: #f8d7da;
+            color: var(--danger);
+        }
+
+        .frequency-bars {
+            margin-top: 20px;
+        }
+
+        .freq-bar-container {
+            margin-bottom: 15px;
+        }
+
+        .freq-bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .freq-bar {
+            height: 30px;
+            background: var(--light-gray);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .freq-bar-fill {
+            height: 100%;
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .freq-bar-fill.heads {
+            background: var(--accent);
+        }
+
+        .freq-bar-fill.tails {
+            background: var(--primary);
+        }
+
+        .toss-history {
+            margin-top: 20px;
+        }
+
+        .toss-history h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .history-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            max-height: 100px;
+            overflow-y: auto;
+            padding: 10px;
+            background: var(--light-gray);
+            border-radius: 8px;
+        }
+
+        .history-chip {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 12px;
+        }
+
+        .history-chip.h {
+            background: var(--accent);
+        }
+
+        .history-chip.t {
+            background: var(--primary);
+        }
+
+        /* Dice Section */
+        .dice-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .dice-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .toggle-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .dice-display {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .die {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 15px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 10px;
+            gap: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .die.rolling {
+            animation: shakeDie 0.3s ease-in-out;
+        }
+
+        @keyframes shakeDie {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        .pip {
+            width: 18px;
+            height: 18px;
+            background: var(--primary);
+            border-radius: 50%;
+            align-self: center;
+            justify-self: center;
+        }
+
+        .pip.hidden {
+            visibility: hidden;
+        }
+
+        .result-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .result-display.highlight {
+            color: var(--accent);
+        }
+
+        .freq-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        .freq-table th,
+        .freq-table td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .freq-table th {
+            background: var(--primary);
+            color: white;
+        }
+
+        .freq-table tr:nth-child(even) {
+            background: var(--light-gray);
+        }
+
+        .status-good {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .status-bad {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        .bar-chart {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--light-gray);
+            border-radius: 10px;
+        }
+
+        .bar-chart-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .bar-chart-label {
+            width: 40px;
+            font-weight: bold;
+        }
+
+        .bar-chart-area {
+            flex: 1;
+            height: 40px;
+            background: white;
+            border-radius: 5px;
+            position: relative;
+            margin: 0 10px;
+        }
+
+        .bar-chart-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .bar-chart-ref {
+            position: absolute;
+            left: 16.67%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--accent);
+            border-left: 2px dashed var(--accent);
+        }
+
+        .bar-chart-value {
+            width: 60px;
+            text-align: right;
+            font-size: 12px;
+        }
+
+        /* Card Section */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(13, 1fr);
+            gap: 5px;
+            margin-bottom: 30px;
+        }
+
+        .card-tile {
+            aspect-ratio: 2/3;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .card-tile.red {
+            color: var(--danger);
+        }
+
+        .card-tile.black {
+            color: #333;
+        }
+
+        .card-tile.drawn {
+            opacity: 0.3;
+            text-decoration: line-through;
+        }
+
+        .card-tile.highlight {
+            border-color: var(--primary);
+            border-width: 3px;
+            box-shadow: 0 0 10px rgba(83, 74, 183, 0.5);
+        }
+
+        .card-tile:hover:not(.drawn) {
+            transform: scale(1.1);
+        }
+
+        .current-card {
+            width: 120px;
+            height: 168px;
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 20px auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .current-card.red {
+            color: var(--danger);
+        }
+
+        .current-card.black {
+            color: #333;
+        }
+
+        .card-suit {
+            font-size: 40px;
+        }
+
+        .prob-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .prob-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .prob-item-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .prob-item-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .draw-log {
+            max-height: 200px;
+            overflow-y: auto;
+            background: var(--light-gray);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .draw-log-item {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            font-size: 13px;
+        }
+
+        .draw-log-item:last-child {
+            border-bottom: none;
+        }
+
+        .last-result-prob {
+            background: #fff9e6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .last-result-prob h4 {
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .last-result-prob p {
+            margin: 5px 0;
+        }
+
+        /* Concept Explorer */
+        .concept-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .concept-tab {
+            padding: 10px 20px;
+            border: 2px solid var(--border-color);
+            background: white;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .concept-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .concept-content {
+            display: none;
+        }
+
+        .concept-content.active {
+            display: block;
+        }
+
+        .definition-box {
+            background: var(--light-gray);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .definition-box h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .formula-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid var(--accent);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .example-box {
+            background: #fff9e6;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .example-box h4 {
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .calculator-box {
+            background: var(--light-gray);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .calculator-box h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .calc-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .calc-result {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .venn-diagram {
+            width: 300px;
+            height: 200px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .venn-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .venn-circle.a {
+            background: rgba(83, 74, 183, 0.3);
+            border: 2px solid var(--primary);
+            left: 30px;
+            top: 40px;
+        }
+
+        .venn-circle.b {
+            background: rgba(239, 159, 39, 0.3);
+            border: 2px solid var(--accent);
+            right: 30px;
+            top: 40px;
+        }
+
+        .contingency-table {
+            margin: 20px auto;
+            border-collapse: collapse;
+        }
+
+        .contingency-table th,
+        .contingency-table td {
+            border: 2px solid var(--border-color);
+            padding: 10px;
+            text-align: center;
+            width: 80px;
+        }
+
+        .contingency-table th {
+            background: var(--primary);
+            color: white;
+        }
+
+        .contingency-table input {
+            width: 60px;
+            padding: 5px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+
+        /* Export Section */
+        .export-summary {
+            background: var(--light-gray);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .export-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: white;
+        }
+
+        .export-table th,
+        .export-table td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        .export-table th {
+            background: var(--primary);
+            color: white;
+        }
+
+        .export-table tr:nth-child(even) {
+            background: var(--light-gray);
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .comparison-table th {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 220px;
+            }
+
+            .main-content {
+                margin-left: 220px;
+                max-width: calc(100% - 220px);
+                padding: 20px;
+            }
+
+            .card-grid {
+                grid-template-columns: repeat(7, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main-content {
+                margin-left: 200px;
+                max-width: calc(100% - 200px);
+                padding: 15px;
+            }
+
+            .card-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Probability Lab</h1>
+                <p>MA80443 · Section 4.2</p>
+            </div>
+            <nav class="nav-buttons">
+                <button class="nav-btn active" data-section="coin">Coin Toss</button>
+                <button class="nav-btn" data-section="dice">Dice Roll</button>
+                <button class="nav-btn" data-section="cards">Card Draw</button>
+                <button class="nav-btn" data-section="simulator">Experimental Simulator</button>
+                <button class="nav-btn" data-section="concepts">Concept Explorer</button>
+                <button class="nav-btn" data-section="export">Export Results</button>
+            </nav>
+            <div class="session-summary">
+                <h3>Session Summary</h3>
+                <div class="summary-item">
+                    <span>Coin Tosses:</span>
+                    <span id="summary-coins">0</span>
+                </div>
+                <div class="summary-item">
+                    <span>Dice Rolls:</span>
+                    <span id="summary-dice">0</span>
+                </div>
+                <div class="summary-item">
+                    <span>Cards Drawn:</span>
+                    <span id="summary-cards">0</span>
+                </div>
+                <button class="reset-all-btn" onclick="resetAll()">Reset All</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- Coin Toss Section -->
+            <section id="coin" class="section active">
+                <div class="section-header">
+                    <h2>Coin Toss Simulator</h2>
+                    <p>Simulate coin flips to observe experimental probability</p>
+                </div>
+                <div class="coin-container">
+                    <div class="coin heads" id="coin">H</div>
+                    <div class="controls">
+                        <button class="btn btn-primary" onclick="tossCoin(1)">Toss Coin</button>
+                        <select id="coin-quantity">
+                            <option value="1">1</option>
+                            <option value="10">10</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
+                        </select>
+                        <button class="btn btn-accent" onclick="tossSelectedCoins()">Toss Selected Amount</button>
+                        <button class="btn btn-danger" onclick="resetCoin()">Reset</button>
+                        <button class="btn btn-success" onclick="exportToExcel()">Export to Excel</button>
+                    </div>
+                </div>
+                <div class="last-result-prob" id="coin-last-prob" style="display: none;">
+                    <h4>Last Result Probability</h4>
+                    <p id="coin-last-prob-text"></p>
+                </div>
+                <div class="stats-panel">
+                    <h3>Live Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Total Tosses</div>
+                            <div class="stat-value" id="coin-total">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Heads</div>
+                            <div class="stat-value" id="coin-heads">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Tails</div>
+                            <div class="stat-value" id="coin-tails">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">P(Heads) Exp</div>
+                            <div class="stat-value" id="coin-p-heads">0.0000</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">P(Tails) Exp</div>
+                            <div class="stat-value" id="coin-p-tails">0.0000</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">P(Heads) Theory</div>
+                            <div class="stat-value">0.5000</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Diff Heads</div>
+                            <div class="stat-value" id="coin-diff-heads">0.0000</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Diff Tails</div>
+                            <div class="stat-value" id="coin-diff-tails">0.0000</div>
+                        </div>
+                    </div>
+                    <div class="verdict good" id="coin-verdict">No data yet</div>
+                    <div class="frequency-bars">
+                        <div class="freq-bar-container">
+                            <div class="freq-bar-label">
+                                <span>Heads</span>
+                                <span id="heads-percent">0%</span>
+                            </div>
+                            <div class="freq-bar">
+                                <div class="freq-bar-fill heads" id="heads-bar" style="width: 0%">0%</div>
+                            </div>
+                        </div>
+                        <div class="freq-bar-container">
+                            <div class="freq-bar-label">
+                                <span>Tails</span>
+                                <span id="tails-percent">0%</span>
+                            </div>
+                            <div class="freq-bar">
+                                <div class="freq-bar-fill tails" id="tails-bar" style="width: 0%">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="toss-history">
+                        <h4>Toss History (Last 100)</h4>
+                        <div class="history-chips" id="coin-history"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dice Roll Section -->
+            <section id="dice" class="section">
+                <div class="section-header">
+                    <h2>Dice Roll Simulator</h2>
+                    <p>Simulate dice rolls to observe probability distributions</p>
+                </div>
+                <div class="dice-container">
+                    <div class="dice-toggle">
+                        <button class="toggle-btn active" id="dice-1-btn" onclick="setDiceMode(1)">1 Die</button>
+                        <button class="toggle-btn" id="dice-2-btn" onclick="setDiceMode(2)">2 Dice</button>
+                    </div>
+                    <div class="dice-display" id="dice-display">
+                        <div class="die" id="die1">
+                            <div class="pip hidden"></div>
+                            <div class="pip hidden"></div>
+                            <div class="pip hidden"></div>
+                            <div class="pip hidden"></div>
+                            <div class="pip"></div>
+                            <div class="pip hidden"></div>
+                            <div class="pip hidden"></div>
+                            <div class="pip hidden"></div>
+                            <div class="pip hidden"></div>
+                        </div>
+                    </div>
+                    <div class="result-display" id="dice-result">Roll the dice!</div>
+                    <div class="controls">
+                        <button class="btn btn-primary" onclick="rollDice(1)">Roll Dice</button>
+                        <select id="dice-quantity">
+                            <option value="1">1</option>
+                            <option value="10">10</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
+                        </select>
+                        <button class="btn btn-accent" onclick="rollSelectedDice()">Roll Selected Amount</button>
+                        <button class="btn btn-danger" onclick="resetDice()">Reset</button>
+                        <button class="btn btn-success" onclick="exportToExcel()">Export to Excel</button>
+                    </div>
+                </div>
+                <div class="last-result-prob" id="dice-last-prob" style="display: none;">
+                    <h4>Last Result Probability</h4>
+                    <p id="dice-last-prob-text"></p>
+                </div>
+                <div class="stats-panel">
+                    <h3>Live Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Total Rolls</div>
+                            <div class="stat-value" id="dice-total">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Last Result</div>
+                            <div class="stat-value" id="dice-last">-</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Running Average</div>
+                            <div class="stat-value" id="dice-average">0.00</div>
+                        </div>
+                    </div>
+                    <h4>Die 1 Frequency</h4>
+                    <table class="freq-table">
+                        <thead>
+                            <tr>
+                                <th>Face</th>
+                                <th>Count</th>
+                                <th>P(Exp)</th>
+                                <th>P(Theory)</th>
+                                <th>Difference</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="die1-freq-body">
+                            <tr><td>1</td><td>0</td><td>0.0000</td><td>0.1667</td><td>0.1667</td><td class="status-bad">-</td></tr>
+                            <tr><td>2</td><td>0</td><td>0.0000</td><td>0.1667</td><td>0.1667</td><td class="status-bad">-</td></tr>
+                            <tr><td>3</td><td>0</td><td>0.0000</td><td>0.1667</td><td>0.1667</td><td class="status-bad">-</td></tr>
+                            <tr><td>4</td><td>0</td><td>0.0000</td><td>0.1667</td><td>0.1667</td><td class="status-bad">-</td></tr>
+                            <tr><td>5</td><td>0</td><td>0.0000</td><td>0.1667</td><td>0.1667</td><td class="status-bad">-</td></tr>
+                            <tr><td>6</td><td>0</td><td>0.0000</td><td>0.1667</td><td>0.1667</td><td class="status-bad">-</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="bar-chart" id="die1-bar-chart">
+                        <div class="bar-chart-row">
+                            <div class="bar-chart-label">1</div>
+                            <div class="bar-chart-area">
+                                <div class="bar-chart-ref"></div>
+                                <div class="bar-chart-fill" style="width: 0%"></div>
+                            </div>
+                            <div class="bar-chart-value">0%</div>
+                        </div>
+                        <div class="bar-chart-row">
+                            <div class="bar-chart-label">2</div>
+                            <div class="bar-chart-area">
+                                <div class="bar-chart-ref"></div>
+                                <div class="bar-chart-fill" style="width: 0%"></div>
+                            </div>
+                            <div class="bar-chart-value">0%</div>
+                        </div>
+                        <div class="bar-chart-row">
+                            <div class="bar-chart-label">3</div>
+                            <div class="bar-chart-area">
+                                <div class="bar-chart-ref"></div>
+                                <div class="bar-chart-fill" style="width: 0%"></div>
+                            </div>
+                            <div class="bar-chart-value">0%</div>
+                        </div>
+                        <div class="bar-chart-row">
+                            <div class="bar-chart-label">4</div>
+                            <div class="bar-chart-area">
+                                <div class="bar-chart-ref"></div>
+                                <div class="bar-chart-fill" style="width: 0%"></div>
+                            </div>
+                            <div class="bar-chart-value">0%</div>
+                        </div>
+                        <div class="bar-chart-row">
+                            <div class="bar-chart-label">5</div>
+                            <div class="bar-chart-area">
+                                <div class="bar-chart-ref"></div>
+                                <div class="bar-chart-fill" style="width: 0%"></div>
+                            </div>
+                            <div class="bar-chart-value">0%</div>
+                        </div>
+                        <div class="bar-chart-row">
+                            <div class="bar-chart-label">6</div>
+                            <div class="bar-chart-area">
+                                <div class="bar-chart-ref"></div>
+                                <div class="bar-chart-fill" style="width: 0%"></div>
+                            </div>
+                            <div class="bar-chart-value">0%</div>
+                        </div>
+                    </div>
+                    <div id="dice2-stats" style="display: none;">
+                        <h4>Sum Frequency (2 Dice)</h4>
+                        <table class="freq-table">
+                            <thead>
+                                <tr>
+                                    <th>Sum</th>
+                                    <th>Count</th>
+                                    <th>P(Exp)</th>
+                                    <th>P(Theory)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sum-freq-body">
+                                <tr><td>2</td><td>0</td><td>0.0000</td><td>0.0278</td></tr>
+                                <tr><td>3</td><td>0</td><td>0.0000</td><td>0.0556</td></tr>
+                                <tr><td>4</td><td>0</td><td>0.0000</td><td>0.0833</td></tr>
+                                <tr><td>5</td><td>0</td><td>0.0000</td><td>0.1111</td></tr>
+                                <tr><td>6</td><td>0</td><td>0.0000</td><td>0.1389</td></tr>
+                                <tr><td>7</td><td>0</td><td>0.0000</td><td>0.1667</td></tr>
+                                <tr><td>8</td><td>0</td><td>0.0000</td><td>0.1389</td></tr>
+                                <tr><td>9</td><td>0</td><td>0.0000</td><td>0.1111</td></tr>
+                                <tr><td>10</td><td>0</td><td>0.0000</td><td>0.0833</td></tr>
+                                <tr><td>11</td><td>0</td><td>0.0000</td><td>0.0556</td></tr>
+                                <tr><td>12</td><td>0</td><td>0.0000</td><td>0.0278</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Card Draw Section -->
+            <section id="cards" class="section">
+                <div class="section-header">
+                    <h2>Card Draw Simulator</h2>
+                    <p>Draw cards from a standard 52-card deck</p>
+                </div>
+                <div class="card-grid" id="card-grid"></div>
+                <div class="current-card" id="current-card">
+                    <div>-</div>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="drawCard(false)">Draw 1 Card (No Replacement)</button>
+                    <button class="btn btn-accent" onclick="drawCard(true)">Draw 1 Card (With Replacement)</button>
+                    <button class="btn btn-success" onclick="draw5Cards()">Draw 5 Cards</button>
+                    <button class="btn btn-danger" onclick="resetCards()">Reset Deck</button>
+                    <button class="btn btn-success" onclick="exportToExcel()">Export to Excel</button>
+                </div>
+                <div class="last-result-prob" id="card-last-prob" style="display: none;">
+                    <h4>Last Result Probability</h4>
+                    <p id="card-last-prob-text"></p>
+                </div>
+                <div class="stats-panel">
+                    <h3>Live Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Cards Drawn</div>
+                            <div class="stat-value" id="cards-drawn">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Cards Remaining</div>
+                            <div class="stat-value" id="cards-remaining">52</div>
+                        </div>
+                    </div>
+                    <div class="prob-grid" id="card-probs">
+                        <div class="prob-item">
+                            <div class="prob-item-label">P(Ace)</div>
+                            <div class="prob-item-value" id="prob-ace">4/52 = 0.0769</div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-item-label">P(Red Card)</div>
+                            <div class="prob-item-value" id="prob-red">26/52 = 0.5000</div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-item-label">P(Black Card)</div>
+                            <div class="prob-item-value" id="prob-black">26/52 = 0.5000</div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-item-label">P(Heart)</div>
+                            <div class="prob-item-value" id="prob-heart">13/52 = 0.2500</div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-item-label">P(Diamond)</div>
+                            <div class="prob-item-value" id="prob-diamond">13/52 = 0.2500</div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-item-label">P(Club)</div>
+                            <div class="prob-item-value" id="prob-club">13/52 = 0.2500</div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-item-label">P(Spade)</div>
+                            <div class="prob-item-value" id="prob-spade">13/52 = 0.2500</div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-item-label">P(Face Card)</div>
+                            <div class="prob-item-value" id="prob-face">12/52 = 0.2308</div>
+                        </div>
+                        <div class="prob-item">
+                            <div class="prob-item-label">P(Number Card)</div>
+                            <div class="prob-item-value" id="prob-number">40/52 = 0.7692</div>
+                        </div>
+                    </div>
+                    <div class="draw-log">
+                        <h4>Draw Log</h4>
+                        <div id="draw-log-content"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Concept Explorer Section -->
+            <section id="concepts" class="section">
+                <div class="section-header">
+                    <h2>Concept Explorer</h2>
+                    <p>Learn and explore probability concepts interactively</p>
+                </div>
+                <div class="concept-tabs">
+                    <button class="concept-tab active" data-concept="assessing">Assessing Probability</button>
+                    <button class="concept-tab" data-concept="events">Probability of Events</button>
+                    <button class="concept-tab" data-concept="mece">MECE Events</button>
+                    <button class="concept-tab" data-concept="independent">Independent & Dependent</button>
+                    <button class="concept-tab" data-concept="conditional">Conditional Probability</button>
+                </div>
+
+                <!-- Sub-tab 1: Assessing Probability -->
+                <div id="assessing" class="concept-content active">
+                    <div class="definition-box">
+                        <h3>Assessing Probability</h3>
+                        <p>Probability is a measure of the likelihood that an event will occur. There are three types:</p>
+                        <ul>
+                            <li><strong>Theoretical Probability:</strong> Based on mathematical reasoning and equally likely outcomes.</li>
+                            <li><strong>Empirical (Experimental) Probability:</strong> Based on observed data from experiments.</li>
+                            <li><strong>Subjective Probability:</strong> Based on personal judgment or experience.</li>
+                        </ul>
+                    </div>
+                    <div class="formula-box">
+                        P(E) = n(E) / n(Ω)
+                    </div>
+                    <p>Where n(E) is the number of favorable outcomes and n(Ω) is the total number of possible outcomes.</p>
+                    <div class="example-box">
+                        <h4>Example 1: Rolling a Die</h4>
+                        <p>What is the probability of rolling an even number?</p>
+                        <p><strong>Solution:</strong></p>
+                        <p>Sample space Ω = {1, 2, 3, 4, 5, 6}, n(Ω) = 6</p>
+                        <p>Event E = {2, 4, 6}, n(E) = 3</p>
+                        <p>P(E) = 3/6 = 0.5000</p>
+                    </div>
+                    <div class="example-box">
+                        <h4>Example 2: Drawing a Card</h4>
+                        <p>What is the probability of drawing a heart from a standard deck?</p>
+                        <p><strong>Solution:</strong></p>
+                        <p>n(Ω) = 52 cards</p>
+                        <p>n(E) = 13 hearts</p>
+                        <p>P(E) = 13/52 = 0.2500</p>
+                    </div>
+                    <div class="calculator-box">
+                        <h4>Probability Calculator</h4>
+                        <input type="number" class="calc-input" id="calc-nE" placeholder="Enter n(E) - favorable outcomes">
+                        <input type="number" class="calc-input" id="calc-nOmega" placeholder="Enter n(Ω) - total outcomes">
+                        <button class="btn btn-primary" onclick="calculateBasicProb()">Calculate</button>
+                        <div class="calc-result" id="basic-prob-result"></div>
+                    </div>
+                    <div class="calculator-box">
+                        <h4>Current Simulation Results</h4>
+                        <p><strong>Coin Toss:</strong> P(Heads) Experimental = <span id="sim-coin-heads">0.0000</span>, Theoretical = 0.5000</p>
+                        <p><strong>Dice Roll:</strong> P(1) Experimental = <span id="sim-dice-1">0.0000</span>, Theoretical = 0.1667</p>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 2: Probability of Events -->
+                <div id="events" class="concept-content">
+                    <div class="definition-box">
+                        <h3>Probability of Events</h3>
+                        <p><strong>Sample Space (Ω):</strong> The set of all possible outcomes of an experiment.</p>
+                        <p><strong>Event (E):</strong> A subset of the sample space - a collection of outcomes.</p>
+                        <p><strong>Simple Event:</strong> An event with only one outcome.</p>
+                        <p><strong>Compound Event:</strong> An event with more than one outcome.</p>
+                    </div>
+                    <div class="formula-box">
+                        P(E) = n(E) / n(Ω)
+                    </div>
+                    <div class="example-box">
+                        <h4>Example 1: Simple Event</h4>
+                        <p>What is the probability of getting exactly one head when tossing two coins?</p>
+                        <p><strong>Solution:</strong></p>
+                        <p>Ω = {HH, HT, TH, TT}, n(Ω) = 4</p>
+                        <p>E = {HT, TH}, n(E) = 2</p>
+                        <p>P(E) = 2/4 = 0.5000</p>
+                    </div>
+                    <div class="example-box">
+                        <h4>Example 2: Compound Event</h4>
+                        <p>What is the probability of rolling a number greater than 4?</p>
+                        <p><strong>Solution:</strong></p>
+                        <p>Ω = {1, 2, 3, 4, 5, 6}, n(Ω) = 6</p>
+                        <p>E = {5, 6}, n(E) = 2</p>
+                        <p>P(E) = 2/6 = 0.3333</p>
+                    </div>
+                    <div class="calculator-box">
+                        <h4>Event Probability Calculator</h4>
+                        <select class="calc-input" id="event-experiment">
+                            <option value="coin">Coin Toss</option>
+                            <option value="die">Die Roll</option>
+                            <option value="cards">Card Draw</option>
+                        </select>
+                        <select class="calc-input" id="event-type">
+                            <option value="heads">Heads (Coin)</option>
+                            <option value="tails">Tails (Coin)</option>
+                            <option value="even">Even Number (Die)</option>
+                            <option value="odd">Odd Number (Die)</option>
+                            <option value="ace">Ace (Cards)</option>
+                            <option value="heart">Heart (Cards)</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="calculateEventProb()">Calculate</button>
+                        <div class="calc-result" id="event-prob-result"></div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 3: MECE Events -->
+                <div id="mece" class="concept-content">
+                    <div class="definition-box">
+                        <h3>MECE Events</h3>
+                        <p><strong>Mutually Exclusive (ME):</strong> Two events that cannot occur at the same time. Their intersection is empty: A ∩ B = ∅</p>
+                        <p><strong>Collectively Exhaustive (CE):</strong> Events that together cover all possible outcomes. Their union is the sample space: A ∪ B = Ω</p>
+                        <p><strong>MECE:</strong> Events that are both mutually exclusive and collectively exhaustive.</p>
+                    </div>
+                    <div class="formula-box">
+                        P(A ∪ B) = P(A) + P(B) (for ME events)
+                    </div>
+                    <div class="venn-diagram">
+                        <div class="venn-circle a">A</div>
+                        <div class="venn-circle b">B</div>
+                    </div>
+                    <div class="example-box">
+                        <h4>Example 1: Mutually Exclusive</h4>
+                        <p>Rolling a die: Event A = {1, 2}, Event B = {3, 4}</p>
+                        <p>A ∩ B = ∅ (empty), so they are mutually exclusive.</p>
+                    </div>
+                    <div class="example-box">
+                        <h4>Example 2: Collectively Exhaustive</h4>
+                        <p>Rolling a die: Event A = {1, 2, 3}, Event B = {4, 5, 6}</p>
+                        <p>A ∪ B = {1, 2, 3, 4, 5, 6} = Ω, so they are collectively exhaustive.</p>
+                    </div>
+                    <div class="calculator-box">
+                        <h4>MECE Checker</h4>
+                        <input type="text" class="calc-input" id="setA" placeholder="Set A (comma-separated, e.g., 1,2,3)">
+                        <input type="text" class="calc-input" id="setB" placeholder="Set B (comma-separated, e.g., 4,5,6)">
+                        <button class="btn btn-primary" onclick="checkMECE()">Check</button>
+                        <div class="calc-result" id="mece-result"></div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 4: Independent and Dependent Events -->
+                <div id="independent" class="concept-content">
+                    <div class="definition-box">
+                        <h3>Independent and Dependent Events</h3>
+                        <p><strong>Independent Events:</strong> The occurrence of one event does not affect the probability of the other.</p>
+                        <p><strong>Dependent Events:</strong> The occurrence of one event affects the probability of the other.</p>
+                    </div>
+                    <div class="formula-box">
+                        Independent: P(A ∩ B) = P(A) × P(B)
+                        <br><br>
+                        Dependent: P(A ∩ B) = P(A) × P(B|A)
+                    </div>
+                    <div class="example-box">
+                        <h4>Example 1: Independent Events</h4>
+                        <p>Tossing a coin twice. The result of the first toss doesn't affect the second.</p>
+                        <p>P(H on first) × P(H on second) = 0.5 × 0.5 = 0.2500</p>
+                    </div>
+                    <div class="example-box">
+                        <h4>Example 2: Dependent Events</h4>
+                        <p>Drawing two cards without replacement. After drawing the first card, the deck changes.</p>
+                        <p>P(Ace first) × P(Ace second | Ace first) = (4/52) × (3/51) = 0.0045</p>
+                    </div>
+                    <div class="calculator-box">
+                        <h4>Independent Events Calculator</h4>
+                        <input type="number" class="calc-input" id="ind-pA" placeholder="P(A) as decimal (e.g., 0.5)" step="0.01">
+                        <input type="number" class="calc-input" id="ind-pB" placeholder="P(B) as decimal (e.g., 0.5)" step="0.01">
+                        <button class="btn btn-primary" onclick="calculateIndependent()">Calculate P(A ∩ B)</button>
+                        <div class="calc-result" id="independent-result"></div>
+                    </div>
+                    <div class="calculator-box">
+                        <h4>Dependent Events Calculator</h4>
+                        <input type="number" class="calc-input" id="dep-pA" placeholder="P(A) as decimal (e.g., 0.5)" step="0.01">
+                        <input type="number" class="calc-input" id="dep-pBgivenA" placeholder="P(B|A) as decimal (e.g., 0.5)" step="0.01">
+                        <button class="btn btn-primary" onclick="calculateDependent()">Calculate P(A ∩ B)</button>
+                        <div class="calc-result" id="dependent-result"></div>
+                    </div>
+                    <div class="calculator-box">
+                        <h4>Two-Dice Simulation Reference</h4>
+                        <p>Current sum frequency for 7: <span id="dice-sum-7">0</span> out of <span id="dice-total-rolls">0</span> rolls</p>
+                        <p>Experimental P(7) = <span id="dice-exp-7">0.0000</span></p>
+                        <p>Theoretical P(7) = 0.1667</p>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 5: Conditional Probability -->
+                <div id="conditional" class="concept-content">
+                    <div class="definition-box">
+                        <h3>Conditional Probability</h3>
+                        <p>Conditional probability is the probability of an event occurring given that another event has already occurred.</p>
+                    </div>
+                    <div class="formula-box">
+                        P(A|B) = P(A ∩ B) / P(B)
+                    </div>
+                    <div class="example-box">
+                        <h4>Example 1: Card Draw</h4>
+                        <p>What is P(King | Face Card)?</p>
+                        <p><strong>Solution:</strong></p>
+                        <p>P(King ∩ Face Card) = 4/52 (all Kings are face cards)</p>
+                        <p>P(Face Card) = 12/52</p>
+                        <p>P(King | Face Card) = (4/52) / (12/52) = 4/12 = 0.3333</p>
+                    </div>
+                    <div class="example-box">
+                        <h4>Example 2: Dice Roll</h4>
+                        <p>What is P(Even | Greater than 3)?</p>
+                        <p><strong>Solution:</strong></p>
+                        <p>Ω = {1, 2, 3, 4, 5, 6}</p>
+                        <p>Event A = {2, 4, 6} (even)</p>
+                        <p>Event B = {4, 5, 6} (greater than 3)</p>
+                        <p>A ∩ B = {4, 6}</p>
+                        <p>P(A|B) = 2/3 = 0.6667</p>
+                    </div>
+                    <div class="calculator-box">
+                        <h4>Contingency Table Calculator</h4>
+                        <table class="contingency-table">
+                            <tr>
+                                <th></th>
+                                <th>Like Math</th>
+                                <th>Don't Like Math</th>
+                                <th>Total</th>
+                            </tr>
+                            <tr>
+                                <th>Boys</th>
+                                <td><input type="number" id="ct-boys-like" value="15"></td>
+                                <td><input type="number" id="ct-boys-dislike" value="10"></td>
+                                <td id="ct-boys-total">25</td>
+                            </tr>
+                            <tr>
+                                <th>Girls</th>
+                                <td><input type="number" id="ct-girls-like" value="20"></td>
+                                <td><input type="number" id="ct-girls-dislike" value="5"></td>
+                                <td id="ct-girls-total">25</td>
+                            </tr>
+                            <tr>
+                                <th>Total</th>
+                                <td id="ct-like-total">35</td>
+                                <td id="ct-dislike-total">15</td>
+                                <td id="ct-grand-total">50</td>
+                            </tr>
+                        </table>
+                        <button class="btn btn-primary" onclick="calculateContingency()" style="margin-top: 15px;">Calculate Probabilities</button>
+                        <div class="calc-result" id="contingency-result"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Experimental Simulator Section -->
+            <section id="simulator" class="section">
+                <div class="section-header">
+                    <h2>Experimental Probability Simulator</h2>
+                    <p>Run large-scale, high-speed probability experiments with interactive coins and dice</p>
+                </div>
+                <div style="width: 100%; height: calc(100vh - 160px); min-height: 550px; position: relative;">
+                    <iframe id="simulator-iframe" src="Simulator.html" style="width: 100%; height: 100%; border: none; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);"></iframe>
+                </div>
+            </section>
+
+            <!-- Export Section -->
+            <section id="export" class="section">
+                <div class="section-header">
+                    <h2>Export Results</h2>
+                    <p>Download your simulation results</p>
+                </div>
+                <div class="export-summary">
+                    <h3>Coin Toss Summary</h3>
+                    <table class="export-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="export-coin-summary">
+                            <tr><td>Total Tosses</td><td>0</td></tr>
+                            <tr><td>Heads</td><td>0</td></tr>
+                            <tr><td>Tails</td><td>0</td></tr>
+                            <tr><td>P(Heads) Experimental</td><td>0.0000</td></tr>
+                            <tr><td>P(Heads) Theoretical</td><td>0.5000</td></tr>
+                            <tr><td>Difference</td><td>0.5000</td></tr>
+                        </tbody>
+                    </table>
+                    <h3>Dice Roll Summary</h3>
+                    <table class="export-table">
+                        <thead>
+                            <tr>
+                                <th>Face</th>
+                                <th>Count</th>
+                                <th>P(Experimental)</th>
+                                <th>P(Theoretical)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="export-dice-summary">
+                            <tr><td>1</td><td>0</td><td>0.0000</td><td>0.1667</td></tr>
+                            <tr><td>2</td><td>0</td><td>0.0000</td><td>0.1667</td></tr>
+                            <tr><td>3</td><td>0</td><td>0.0000</td><td>0.1667</td></tr>
+                            <tr><td>4</td><td>0</td><td>0.0000</td><td>0.1667</td></tr>
+                            <tr><td>5</td><td>0</td><td>0.0000</td><td>0.1667</td></tr>
+                            <tr><td>6</td><td>0</td><td>0.0000</td><td>0.1667</td></tr>
+                        </tbody>
+                    </table>
+                    <h3>Card Draw Summary</h3>
+                    <table class="export-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="export-card-summary">
+                            <tr><td>Total Draws</td><td>0</td></tr>
+                            <tr><td>Cards Remaining</td><td>52</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h3>Theoretical vs Experimental Comparison</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Experiment</th>
+                            <th>Event</th>
+                            <th>Theoretical</th>
+                            <th>Experimental</th>
+                            <th>Difference</th>
+                            <th>Verdict</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparison-body">
+                        <tr><td>Coin Toss</td><td>Heads</td><td>0.5000</td><td>-</td><td>-</td><td>-</td></tr>
+                        <tr><td>Dice Roll</td><td>Face 1</td><td>0.1667</td><td>-</td><td>-</td><td>-</td></tr>
+                        <tr><td>Card Draw</td><td>Ace</td><td>0.0769</td><td>-</td><td>-</td><td>-</td></tr>
+                    </tbody>
+                </table>
+                <div class="export-buttons">
+                    <button class="btn btn-success" onclick="exportToExcel()">Export to Excel (.xlsx)</button>
+                    <button class="btn btn-primary" onclick="exportToCSV()">Export to CSV (.csv)</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Global data storage
+        let coinData = {
+            results: [],
+            heads: 0,
+            tails: 0,
+            total: 0
+        };
+
+        // Experimental Simulator state & synchronization
+        window.simulatorCoinTosses = 0;
+        window.simulatorDiceRolls = 0;
+        window.simulatorCardsDrawn = 0;
+
+        function addSimulatorStats(type, count) {
+            if (type === 'coin') {
+                window.simulatorCoinTosses = (window.simulatorCoinTosses || 0) + count;
+            } else if (type === 'dice') {
+                window.simulatorDiceRolls = (window.simulatorDiceRolls || 0) + count;
+            } else if (type === 'cards') {
+                window.simulatorCardsDrawn = (window.simulatorCardsDrawn || 0) + count;
+            }
+            updateSessionSummary();
+        }
+
+        function resetSimulatorStats(type) {
+            if (type === 'coin') {
+                window.simulatorCoinTosses = 0;
+            } else if (type === 'dice') {
+                window.simulatorDiceRolls = 0;
+            } else if (type === 'cards') {
+                window.simulatorCardsDrawn = 0;
+            }
+            updateSessionSummary();
+        }
+
+        let diceData = {
+            mode: 1,
+            results: [],
+            die1Freq: [0, 0, 0, 0, 0, 0],
+            sumFreq: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            total: 0,
+            sum: 0
+        };
+
+        let cardData = {
+            deck: [],
+            drawn: [],
+            totalDraws: 0
+        };
+
+        const suits = ['hearts', 'diamonds', 'clubs', 'spades'];
+        const suitSymbols = { hearts: '♥', diamonds: '♦', clubs: '♣', spades: '♠' };
+        const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+        // Initialize card deck
+        function initializeDeck() {
+            cardData.deck = [];
+            for (let suit of suits) {
+                for (let rank of ranks) {
+                    cardData.deck.push({ suit, rank, drawn: false });
+                }
+            }
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(btn.dataset.section).classList.add('active');
+            });
+        });
+
+        // Concept tabs
+        document.querySelectorAll('.concept-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.concept-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                document.querySelectorAll('.concept-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(tab.dataset.concept).classList.add('active');
+            });
+        });
+
+        // Coin Toss Functions
+        function tossCoin(quantity) {
+            const coin = document.getElementById('coin');
+            coin.classList.add('flipping');
+            
+            setTimeout(() => {
+                for (let i = 0; i < quantity; i++) {
+                    const isHeads = Math.random() < 0.5;
+                    coinData.results.push(isHeads ? 'H' : 'T');
+                    if (isHeads) coinData.heads++;
+                    else coinData.tails++;
+                    coinData.total++;
+                }
+                
+                const lastResult = coinData.results[coinData.results.length - 1];
+                coin.classList.remove('flipping');
+                coin.className = `coin ${lastResult === 'H' ? 'heads' : 'tails'}`;
+                coin.textContent = lastResult;
+                
+                // Show last result probability
+                const lastProbBox = document.getElementById('coin-last-prob');
+                const lastProbText = document.getElementById('coin-last-prob-text');
+                lastProbBox.style.display = 'block';
+                lastProbText.innerHTML = `<strong>Result: ${lastResult === 'H' ? 'Heads' : 'Tails'}</strong><br>Theoretical Probability: 0.5000 (1/2)<br>Formula: P(${lastResult === 'H' ? 'Heads' : 'Tails'}) = 1/2 = 0.5000`;
+                
+                updateCoinStats();
+                updateSessionSummary();
+            }, 600);
+        }
+
+        function tossSelectedCoins() {
+            const quantity = parseInt(document.getElementById('coin-quantity').value);
+            tossCoin(quantity);
+        }
+
+        function updateCoinStats() {
+            document.getElementById('coin-total').textContent = coinData.total;
+            document.getElementById('coin-heads').textContent = coinData.heads;
+            document.getElementById('coin-tails').textContent = coinData.tails;
+            
+            const pHeads = coinData.total > 0 ? (coinData.heads / coinData.total).toFixed(4) : '0.0000';
+            const pTails = coinData.total > 0 ? (coinData.tails / coinData.total).toFixed(4) : '0.0000';
+            
+            document.getElementById('coin-p-heads').textContent = pHeads;
+            document.getElementById('coin-p-tails').textContent = pTails;
+            
+            const diffHeads = Math.abs(0.5 - parseFloat(pHeads)).toFixed(4);
+            const diffTails = Math.abs(0.5 - parseFloat(pTails)).toFixed(4);
+            
+            document.getElementById('coin-diff-heads').textContent = diffHeads;
+            document.getElementById('coin-diff-tails').textContent = diffTails;
+            
+            const verdict = document.getElementById('coin-verdict');
+            if (coinData.total === 0) {
+                verdict.textContent = 'No data yet';
+                verdict.className = 'verdict good';
+            } else if (parseFloat(diffHeads) < 0.05) {
+                verdict.textContent = 'Close to theory ✓';
+                verdict.className = 'verdict good';
+            } else {
+                verdict.textContent = 'Try more trials';
+                verdict.className = 'verdict bad';
+            }
+            
+            const headsPercent = coinData.total > 0 ? ((coinData.heads / coinData.total) * 100).toFixed(1) : 0;
+            const tailsPercent = coinData.total > 0 ? ((coinData.tails / coinData.total) * 100).toFixed(1) : 0;
+            
+            document.getElementById('heads-percent').textContent = headsPercent + '%';
+            document.getElementById('tails-percent').textContent = tailsPercent + '%';
+            document.getElementById('heads-bar').style.width = headsPercent + '%';
+            document.getElementById('heads-bar').textContent = headsPercent + '%';
+            document.getElementById('tails-bar').style.width = tailsPercent + '%';
+            document.getElementById('tails-bar').textContent = tailsPercent + '%';
+            
+            // Update history
+            const historyContainer = document.getElementById('coin-history');
+            historyContainer.innerHTML = '';
+            const recentResults = coinData.results.slice(-100);
+            recentResults.forEach(result => {
+                const chip = document.createElement('div');
+                chip.className = `history-chip ${result.toLowerCase()}`;
+                chip.textContent = result;
+                historyContainer.appendChild(chip);
+            });
+            
+            // Update concept explorer
+            document.getElementById('sim-coin-heads').textContent = pHeads;
+        }
+
+        function resetCoin() {
+            coinData = { results: [], heads: 0, tails: 0, total: 0 };
+            document.getElementById('coin').className = 'coin heads';
+            document.getElementById('coin').textContent = 'H';
+            document.getElementById('coin-last-prob').style.display = 'none';
+            updateCoinStats();
+            updateSessionSummary();
+        }
+
+        // Dice Functions
+        const diePatterns = {
+            1: [0, 0, 0, 0, 1, 0, 0, 0, 0],
+            2: [1, 0, 0, 0, 0, 0, 0, 0, 1],
+            3: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+            4: [1, 0, 1, 0, 0, 0, 1, 0, 1],
+            5: [1, 0, 1, 0, 1, 0, 1, 0, 1],
+            6: [1, 0, 1, 1, 0, 1, 1, 0, 1]
+        };
+
+        function setDieFace(dieElement, face) {
+            const pips = dieElement.querySelectorAll('.pip');
+            const pattern = diePatterns[face];
+            pips.forEach((pip, index) => {
+                if (pattern[index]) {
+                    pip.classList.remove('hidden');
+                } else {
+                    pip.classList.add('hidden');
+                }
+            });
+        }
+
+        function setDiceMode(mode) {
+            diceData.mode = mode;
+            document.getElementById('dice-1-btn').classList.toggle('active', mode === 1);
+            document.getElementById('dice-2-btn').classList.toggle('active', mode === 2);
+            
+            const display = document.getElementById('dice-display');
+            if (mode === 1) {
+                display.innerHTML = `
+                    <div class="die" id="die1">
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                    </div>
+                `;
+                document.getElementById('dice2-stats').style.display = 'none';
+            } else {
+                display.innerHTML = `
+                    <div class="die" id="die1">
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                    </div>
+                    <div class="die" id="die2">
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                        <div class="pip hidden"></div>
+                    </div>
+                `;
+                document.getElementById('dice2-stats').style.display = 'block';
+            }
+        }
+
+        function rollDice(quantity) {
+            const dice = document.querySelectorAll('.die');
+            dice.forEach(die => die.classList.add('rolling'));
+            
+            setTimeout(() => {
+                for (let i = 0; i < quantity; i++) {
+                    const die1 = Math.floor(Math.random() * 6) + 1;
+                    diceData.die1Freq[die1 - 1]++;
+                    diceData.sum += die1;
+                    
+                    let result = die1;
+                    if (diceData.mode === 2) {
+                        const die2 = Math.floor(Math.random() * 6) + 1;
+                        const sum = die1 + die2;
+                        diceData.sumFreq[sum - 2]++;
+                        result = sum;
+                        diceData.sum += die2;
+                    }
+                    
+                    diceData.results.push(result);
+                    diceData.total++;
+                }
+                
+                const lastResult = diceData.results[diceData.results.length - 1];
+                dice.forEach(die => die.classList.remove('rolling'));
+                
+                // Show last result probability
+                const lastProbBox = document.getElementById('dice-last-prob');
+                const lastProbText = document.getElementById('dice-last-prob-text');
+                lastProbBox.style.display = 'block';
+                
+                if (diceData.mode === 1) {
+                    setDieFace(document.getElementById('die1'), lastResult);
+                    document.getElementById('dice-result').textContent = `Rolled: ${lastResult}`;
+                    document.getElementById('dice-result').classList.remove('highlight');
+                    
+                    // Calculate probability for single die
+                    const pTheory = '0.1667';
+                    lastProbText.innerHTML = `<strong>Result: ${lastResult}</strong><br>Theoretical Probability: ${pTheory} (1/6)<br>Formula: P(${lastResult}) = 1/6 = ${pTheory}`;
+                } else {
+                    const die1Value = diceData.results[diceData.results.length - 1];
+                    const die2Value = Math.floor(Math.random() * 6) + 1;
+                    setDieFace(document.getElementById('die1'), die1Value);
+                    setDieFace(document.getElementById('die2'), die2Value);
+                    document.getElementById('dice-result').textContent = `Sum: ${lastResult}`;
+                    if (lastResult === 7) {
+                        document.getElementById('dice-result').classList.add('highlight');
+                    } else {
+                        document.getElementById('dice-result').classList.remove('highlight');
+                    }
+                    
+                    // Calculate probability for sum of two dice
+                    const sumProbs = {
+                        2: '0.0278', 3: '0.0556', 4: '0.0833', 5: '0.1111', 6: '0.1389',
+                        7: '0.1667', 8: '0.1389', 9: '0.1111', 10: '0.0833', 11: '0.0556', 12: '0.0278'
+                    };
+                    const sumCounts = {
+                        2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1
+                    };
+                    const pTheory = sumProbs[lastResult];
+                    const count = sumCounts[lastResult];
+                    lastProbText.innerHTML = `<strong>Result: Sum = ${lastResult}</strong><br>Theoretical Probability: ${pTheory} (${count}/36)<br>Formula: P(Sum = ${lastResult}) = ${count}/36 = ${pTheory}`;
+                }
+                
+                updateDiceStats();
+                updateSessionSummary();
+            }, 300);
+        }
+
+        function rollSelectedDice() {
+            const quantity = parseInt(document.getElementById('dice-quantity').value);
+            rollDice(quantity);
+        }
+
+        function updateDiceStats() {
+            document.getElementById('dice-total').textContent = diceData.total;
+            document.getElementById('dice-last').textContent = diceData.results.length > 0 ? diceData.results[diceData.results.length - 1] : '-';
+            document.getElementById('dice-average').textContent = diceData.total > 0 ? (diceData.sum / diceData.total).toFixed(2) : '0.00';
+            
+            // Update die 1 frequency table
+            const tbody = document.getElementById('die1-freq-body');
+            tbody.innerHTML = '';
+            for (let i = 0; i < 6; i++) {
+                const count = diceData.die1Freq[i];
+                const pExp = diceData.total > 0 ? (count / diceData.total).toFixed(4) : '0.0000';
+                const pTheory = '0.1667';
+                const diff = Math.abs(0.1667 - parseFloat(pExp)).toFixed(4);
+                const status = parseFloat(diff) < 0.05 ? '<span class="status-good">✓ Close</span>' : '<span class="status-bad">Try more</span>';
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td>${count}</td>
+                        <td>${pExp}</td>
+                        <td>${pTheory}</td>
+                        <td>${diff}</td>
+                        <td>${status}</td>
+                    </tr>
+                `;
+            }
+            
+            // Update bar chart
+            const chartRows = document.querySelectorAll('#die1-bar-chart .bar-chart-row');
+            chartRows.forEach((row, index) => {
+                const count = diceData.die1Freq[index];
+                const percent = diceData.total > 0 ? ((count / diceData.total) * 100).toFixed(1) : 0;
+                row.querySelector('.bar-chart-fill').style.width = percent + '%';
+                row.querySelector('.bar-chart-value').textContent = percent + '%';
+            });
+            
+            // Update sum frequency for 2 dice
+            if (diceData.mode === 2) {
+                const sumBody = document.getElementById('sum-freq-body');
+                sumBody.innerHTML = '';
+                for (let i = 0; i < 11; i++) {
+                    const count = diceData.sumFreq[i];
+                    const pExp = diceData.total > 0 ? (count / diceData.total).toFixed(4) : '0.0000';
+                    const pTheory = (i < 5 ? (i + 1) : i < 6 ? 6 : 11 - i) / 36;
+                    sumBody.innerHTML += `
+                        <tr>
+                            <td>${i + 2}</td>
+                            <td>${count}</td>
+                            <td>${pExp}</td>
+                            <td>${pTheory.toFixed(4)}</td>
+                        </tr>
+                    `;
+                }
+            }
+            
+            // Update concept explorer
+            document.getElementById('sim-dice-1').textContent = diceData.total > 0 ? (diceData.die1Freq[0] / diceData.total).toFixed(4) : '0.0000';
+            document.getElementById('dice-sum-7').textContent = diceData.sumFreq[5];
+            document.getElementById('dice-total-rolls').textContent = diceData.total;
+            document.getElementById('dice-exp-7').textContent = diceData.total > 0 ? (diceData.sumFreq[5] / diceData.total).toFixed(4) : '0.0000';
+        }
+
+        function resetDice() {
+            diceData = {
+                mode: diceData.mode,
+                results: [],
+                die1Freq: [0, 0, 0, 0, 0, 0],
+                sumFreq: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                total: 0,
+                sum: 0
+            };
+            setDieFace(document.getElementById('die1'), 1);
+            if (diceData.mode === 2) {
+                setDieFace(document.getElementById('die2'), 1);
+            }
+            document.getElementById('dice-result').textContent = 'Roll the dice!';
+            document.getElementById('dice-result').classList.remove('highlight');
+            updateDiceStats();
+            updateSessionSummary();
+        }
+
+        // Card Functions
+        function renderCardGrid() {
+            const grid = document.getElementById('card-grid');
+            grid.innerHTML = '';
+            
+            for (let suit of suits) {
+                for (let rank of ranks) {
+                    const card = cardData.deck.find(c => c.suit === suit && c.rank === rank);
+                    const tile = document.createElement('div');
+                    tile.className = `card-tile ${suit === 'hearts' || suit === 'diamonds' ? 'red' : 'black'}`;
+                    if (card.drawn) tile.classList.add('drawn');
+                    tile.innerHTML = `<div>${rank}</div><div>${suitSymbols[suit]}</div>`;
+                    tile.dataset.suit = suit;
+                    tile.dataset.rank = rank;
+                    grid.appendChild(tile);
+                }
+            }
+        }
+
+        function drawCard(withReplacement) {
+            const availableCards = cardData.deck.filter(c => !c.drawn);
+            if (availableCards.length === 0) {
+                alert('No more cards in deck! Reset to continue.');
+                return;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableCards.length);
+            const card = availableCards[randomIndex];
+            card.drawn = true;
+            cardData.drawn.push({ ...card, replacement: withReplacement });
+            cardData.totalDraws++;
+            
+            if (withReplacement) {
+                card.drawn = false;
+            }
+            
+            // Update current card display
+            const currentCard = document.getElementById('current-card');
+            const isRed = card.suit === 'hearts' || card.suit === 'diamonds';
+            currentCard.className = `current-card ${isRed ? 'red' : 'black'}`;
+            currentCard.innerHTML = `<div>${card.rank}</div><div class="card-suit">${suitSymbols[card.suit]}</div>`;
+            
+            // Show last result probability
+            const lastProbBox = document.getElementById('card-last-prob');
+            const lastProbText = document.getElementById('card-last-prob-text');
+            lastProbBox.style.display = 'block';
+            const pTheory = (1 / 52).toFixed(4);
+            lastProbText.innerHTML = `<strong>Result: ${card.rank} of ${card.suit.charAt(0).toUpperCase() + card.suit.slice(1)}</strong><br>Theoretical Probability: ${pTheory} (1/52)<br>Formula: P(${card.rank} of ${card.suit.charAt(0).toUpperCase() + card.suit.slice(1)}) = 1/52 = ${pTheory}`;
+            
+            renderCardGrid();
+            updateCardStats();
+            updateSessionSummary();
+            addToDrawLog(card, withReplacement);
+        }
+
+        function draw5Cards() {
+            for (let i = 0; i < 5; i++) {
+                const availableCards = cardData.deck.filter(c => !c.drawn);
+                if (availableCards.length === 0) break;
+                drawCard(false);
+            }
+        }
+
+        function updateCardStats() {
+            const remaining = cardData.deck.filter(c => !c.drawn).length;
+            document.getElementById('cards-drawn').textContent = cardData.totalDraws;
+            document.getElementById('cards-remaining').textContent = remaining;
+            
+            const remainingCards = cardData.deck.filter(c => !c.drawn);
+            const aces = remainingCards.filter(c => c.rank === 'A').length;
+            const redCards = remainingCards.filter(c => c.suit === 'hearts' || c.suit === 'diamonds').length;
+            const blackCards = remainingCards.filter(c => c.suit === 'clubs' || c.suit === 'spades').length;
+            const hearts = remainingCards.filter(c => c.suit === 'hearts').length;
+            const diamonds = remainingCards.filter(c => c.suit === 'diamonds').length;
+            const clubs = remainingCards.filter(c => c.suit === 'clubs').length;
+            const spades = remainingCards.filter(c => c.suit === 'spades').length;
+            const faceCards = remainingCards.filter(c => ['J', 'Q', 'K'].includes(c.rank)).length;
+            const numberCards = remainingCards.filter(c => ['2', '3', '4', '5', '6', '7', '8', '9', '10'].includes(c.rank)).length;
+            
+            document.getElementById('prob-ace').textContent = `${aces}/${remaining} = ${(aces/remaining).toFixed(4)}`;
+            document.getElementById('prob-red').textContent = `${redCards}/${remaining} = ${(redCards/remaining).toFixed(4)}`;
+            document.getElementById('prob-black').textContent = `${blackCards}/${remaining} = ${(blackCards/remaining).toFixed(4)}`;
+            document.getElementById('prob-heart').textContent = `${hearts}/${remaining} = ${(hearts/remaining).toFixed(4)}`;
+            document.getElementById('prob-diamond').textContent = `${diamonds}/${remaining} = ${(diamonds/remaining).toFixed(4)}`;
+            document.getElementById('prob-club').textContent = `${clubs}/${remaining} = ${(clubs/remaining).toFixed(4)}`;
+            document.getElementById('prob-spade').textContent = `${spades}/${remaining} = ${(spades/remaining).toFixed(4)}`;
+            document.getElementById('prob-face').textContent = `${faceCards}/${remaining} = ${(faceCards/remaining).toFixed(4)}`;
+            document.getElementById('prob-number').textContent = `${numberCards}/${remaining} = ${(numberCards/remaining).toFixed(4)}`;
+        }
+
+        function addToDrawLog(card, withReplacement) {
+            const logContent = document.getElementById('draw-log-content');
+            const logItem = document.createElement('div');
+            logItem.className = 'draw-log-item';
+            logItem.textContent = `${cardData.totalDraws}. ${card.rank} of ${card.suit.charAt(0).toUpperCase() + card.suit.slice(1)} ${withReplacement ? '(with replacement)' : '(no replacement)'}`;
+            logContent.insertBefore(logItem, logContent.firstChild);
+        }
+
+        function resetCards() {
+            initializeDeck();
+            cardData.drawn = [];
+            cardData.totalDraws = 0;
+            document.getElementById('current-card').innerHTML = '<div>-</div>';
+            document.getElementById('current-card').className = 'current-card';
+            document.getElementById('draw-log-content').innerHTML = '';
+            renderCardGrid();
+            updateCardStats();
+            updateSessionSummary();
+        }
+
+        // Session Summary
+        function updateSessionSummary() {
+            document.getElementById('summary-coins').textContent = coinData.total + (window.simulatorCoinTosses || 0);
+            document.getElementById('summary-dice').textContent = diceData.total + (window.simulatorDiceRolls || 0);
+            document.getElementById('summary-cards').textContent = cardData.totalDraws + (window.simulatorCardsDrawn || 0);
+        }
+
+        // Concept Explorer Calculators
+        function calculateBasicProb() {
+            const nE = parseInt(document.getElementById('calc-nE').value);
+            const nOmega = parseInt(document.getElementById('calc-nOmega').value);
+            
+            if (isNaN(nE) || isNaN(nOmega) || nOmega === 0) {
+                document.getElementById('basic-prob-result').innerHTML = '<p>Please enter valid numbers.</p>';
+                return;
+            }
+            
+            const pE = (nE / nOmega).toFixed(4);
+            const pEComplement = ((nOmega - nE) / nOmega).toFixed(4);
+            const percent = (nE / nOmega * 100).toFixed(2);
+            
+            document.getElementById('basic-prob-result').innerHTML = `
+                <p><strong>P(E) = ${nE}/${nOmega} = ${pE}</strong></p>
+                <p><strong>P(E') = ${nOmega - nE}/${nOmega} = ${pEComplement}</strong></p>
+                <p><strong>Percentage: ${percent}%</strong></p>
+            `;
+        }
+
+        function calculateEventProb() {
+            const experiment = document.getElementById('event-experiment').value;
+            const eventType = document.getElementById('event-type').value;
+            
+            let result = '';
+            let sampleSpace = '';
+            let event = '';
+            let pE = '';
+            
+            switch (experiment) {
+                case 'coin':
+                    sampleSpace = '{H, T}';
+                    if (eventType === 'heads') {
+                        event = '{H}';
+                        pE = '1/2 = 0.5000';
+                    } else {
+                        event = '{T}';
+                        pE = '1/2 = 0.5000';
+                    }
+                    break;
+                case 'die':
+                    sampleSpace = '{1, 2, 3, 4, 5, 6}';
+                    if (eventType === 'even') {
+                        event = '{2, 4, 6}';
+                        pE = '3/6 = 0.5000';
+                    } else {
+                        event = '{1, 3, 5}';
+                        pE = '3/6 = 0.5000';
+                    }
+                    break;
+                case 'cards':
+                    sampleSpace = '52 cards';
+                    if (eventType === 'ace') {
+                        event = '4 Aces';
+                        pE = '4/52 = 0.0769';
+                    } else {
+                        event = '13 Hearts';
+                        pE = '13/52 = 0.2500';
+                    }
+                    break;
+            }
+            
+            document.getElementById('event-prob-result').innerHTML = `
+                <p><strong>Sample Space:</strong> ${sampleSpace}</p>
+                <p><strong>Event:</strong> ${event}</p>
+                <p><strong>P(E) = ${pE}</strong></p>
+            `;
+        }
+
+        function checkMECE() {
+            const setAInput = document.getElementById('setA').value;
+            const setBInput = document.getElementById('setB').value;
+            
+            const setA = setAInput.split(',').map(s => s.trim()).filter(s => s);
+            const setB = setBInput.split(',').map(s => s.trim()).filter(s => s);
+            
+            const intersection = setA.filter(x => setB.includes(x));
+            const union = [...new Set([...setA, ...setB])];
+            
+            const isME = intersection.length === 0;
+            const isCE = union.length === setA.length + setB.length;
+            const isMECE = isME && isCE;
+            
+            let result = `
+                <p><strong>Set A:</strong> {${setA.join(', ')}}</p>
+                <p><strong>Set B:</strong> {${setB.join(', ')}}</p>
+                <p><strong>Intersection (A ∩ B):</strong> {${intersection.join(', ')}}</p>
+                <p><strong>Union (A ∪ B):</strong> {${union.join(', ')}}</p>
+                <p><strong>Mutually Exclusive:</strong> ${isME ? 'Yes ✓' : 'No ✗'} ${isME ? '(no common elements)' : '(has common elements)'}</p>
+                <p><strong>Collectively Exhaustive:</strong> ${isCE ? 'Yes ✓' : 'No ✗'} ${isCE ? '(together cover all elements)' : '(do not cover all elements)'}</p>
+                <p><strong>MECE:</strong> ${isMECE ? 'Yes ✓' : 'No ✗'}</p>
+            `;
+            
+            document.getElementById('mece-result').innerHTML = result;
+        }
+
+        function calculateIndependent() {
+            const pA = parseFloat(document.getElementById('ind-pA').value);
+            const pB = parseFloat(document.getElementById('ind-pB').value);
+            
+            if (isNaN(pA) || isNaN(pB)) {
+                document.getElementById('independent-result').innerHTML = '<p>Please enter valid probabilities.</p>';
+                return;
+            }
+            
+            const pAandB = (pA * pB).toFixed(4);
+            
+            document.getElementById('independent-result').innerHTML = `
+                <p><strong>P(A) = ${pA}</strong></p>
+                <p><strong>P(B) = ${pB}</strong></p>
+                <p><strong>P(A ∩ B) = P(A) × P(B) = ${pA} × ${pB} = ${pAandB}</strong></p>
+            `;
+        }
+
+        function calculateDependent() {
+            const pA = parseFloat(document.getElementById('dep-pA').value);
+            const pBgivenA = parseFloat(document.getElementById('dep-pBgivenA').value);
+            
+            if (isNaN(pA) || isNaN(pBgivenA)) {
+                document.getElementById('dependent-result').innerHTML = '<p>Please enter valid probabilities.</p>';
+                return;
+            }
+            
+            const pAandB = (pA * pBgivenA).toFixed(4);
+            
+            document.getElementById('dependent-result').innerHTML = `
+                <p><strong>P(A) = ${pA}</strong></p>
+                <p><strong>P(B|A) = ${pBgivenA}</strong></p>
+                <p><strong>P(A ∩ B) = P(A) × P(B|A) = ${pA} × ${pBgivenA} = ${pAandB}</strong></p>
+            `;
+        }
+
+        function calculateContingency() {
+            const boysLike = parseInt(document.getElementById('ct-boys-like').value) || 0;
+            const boysDislike = parseInt(document.getElementById('ct-boys-dislike').value) || 0;
+            const girlsLike = parseInt(document.getElementById('ct-girls-like').value) || 0;
+            const girlsDislike = parseInt(document.getElementById('ct-girls-dislike').value) || 0;
+            
+            const boysTotal = boysLike + boysDislike;
+            const girlsTotal = girlsLike + girlsDislike;
+            const likeTotal = boysLike + girlsLike;
+            const dislikeTotal = boysDislike + girlsDislike;
+            const grandTotal = boysTotal + girlsTotal;
+            
+            document.getElementById('ct-boys-total').textContent = boysTotal;
+            document.getElementById('ct-girls-total').textContent = girlsTotal;
+            document.getElementById('ct-like-total').textContent = likeTotal;
+            document.getElementById('ct-dislike-total').textContent = dislikeTotal;
+            document.getElementById('ct-grand-total').textContent = grandTotal;
+            
+            const pBoy = (boysTotal / grandTotal).toFixed(4);
+            const pGirl = (girlsTotal / grandTotal).toFixed(4);
+            const pLike = (likeTotal / grandTotal).toFixed(4);
+            const pDislike = (dislikeTotal / grandTotal).toFixed(4);
+            const pBoyAndLike = (boysLike / grandTotal).toFixed(4);
+            const pBoyGivenLike = (boysLike / likeTotal).toFixed(4);
+            const pLikeGivenBoy = (boysLike / boysTotal).toFixed(4);
+            
+            document.getElementById('contingency-result').innerHTML = `
+                <h4>Marginal Probabilities</h4>
+                <p><strong>P(Boy) = ${boysTotal}/${grandTotal} = ${pBoy}</strong></p>
+                <p><strong>P(Girl) = ${girlsTotal}/${grandTotal} = ${pGirl}</strong></p>
+                <p><strong>P(Like Math) = ${likeTotal}/${grandTotal} = ${pLike}</strong></p>
+                <p><strong>P(Dislike Math) = ${dislikeTotal}/${grandTotal} = ${pDislike}</strong></p>
+                <h4>Joint Probabilities</h4>
+                <p><strong>P(Boy ∩ Like Math) = ${boysLike}/${grandTotal} = ${pBoyAndLike}</strong></p>
+                <h4>Conditional Probabilities</h4>
+                <p><strong>P(Boy | Like Math) = P(Boy ∩ Like Math) / P(Like Math) = (${boysLike}/${grandTotal}) / (${likeTotal}/${grandTotal}) = ${boysLike}/${likeTotal} = ${pBoyGivenLike}</strong></p>
+                <p><strong>P(Like Math | Boy) = P(Boy ∩ Like Math) / P(Boy) = (${boysLike}/${grandTotal}) / (${boysTotal}/${grandTotal}) = ${boysLike}/${boysTotal} = ${pLikeGivenBoy}</strong></p>
+            `;
+        }
+
+        // Export Functions
+        function updateExportSummary() {
+            // Coin summary
+            const pHeads = coinData.total > 0 ? (coinData.heads / coinData.total).toFixed(4) : '0.0000';
+            const diffHeads = Math.abs(0.5 - parseFloat(pHeads)).toFixed(4);
+            document.getElementById('export-coin-summary').innerHTML = `
+                <tr><td>Total Tosses</td><td>${coinData.total}</td></tr>
+                <tr><td>Heads</td><td>${coinData.heads}</td></tr>
+                <tr><td>Tails</td><td>${coinData.tails}</td></tr>
+                <tr><td>P(Heads) Experimental</td><td>${pHeads}</td></tr>
+                <tr><td>P(Heads) Theoretical</td><td>0.5000</td></tr>
+                <tr><td>Difference</td><td>${diffHeads}</td></tr>
+            `;
+            
+            // Dice summary
+            let diceSummary = '';
+            for (let i = 0; i < 6; i++) {
+                const count = diceData.die1Freq[i];
+                const pExp = diceData.total > 0 ? (count / diceData.total).toFixed(4) : '0.0000';
+                diceSummary += `<tr><td>${i + 1}</td><td>${count}</td><td>${pExp}</td><td>0.1667</td></tr>`;
+            }
+            document.getElementById('export-dice-summary').innerHTML = diceSummary;
+            
+            // Card summary
+            const remaining = cardData.deck.filter(c => !c.drawn).length;
+            document.getElementById('export-card-summary').innerHTML = `
+                <tr><td>Total Draws</td><td>${cardData.totalDraws}</td></tr>
+                <tr><td>Cards Remaining</td><td>${remaining}</td></tr>
+            `;
+            
+            // Comparison table
+            const coinVerdict = parseFloat(diffHeads) < 0.05 ? '<span class="status-good">✓ Close</span>' : '<span class="status-bad">Try more</span>';
+            const diceP1 = diceData.total > 0 ? (diceData.die1Freq[0] / diceData.total).toFixed(4) : '-';
+            const diceDiff1 = diceData.total > 0 ? Math.abs(0.1667 - parseFloat(diceP1)).toFixed(4) : '-';
+            const diceVerdict = diceData.total > 0 && parseFloat(diceDiff1) < 0.05 ? '<span class="status-good">✓ Close</span>' : '<span class="status-bad">Try more</span>';
+            
+            const acesDrawn = cardData.drawn.filter(c => c.rank === 'A').length;
+            const cardPAce = cardData.totalDraws > 0 ? (acesDrawn / cardData.totalDraws).toFixed(4) : '-';
+            const cardDiff = cardData.totalDraws > 0 ? Math.abs(0.0769 - parseFloat(cardPAce)).toFixed(4) : '-';
+            const cardVerdict = cardData.totalDraws > 0 && parseFloat(cardDiff) < 0.05 ? '<span class="status-good">✓ Close</span>' : '<span class="status-bad">Try more</span>';
+            
+            document.getElementById('comparison-body').innerHTML = `
+                <tr><td>Coin Toss</td><td>Heads</td><td>0.5000</td><td>${pHeads}</td><td>${diffHeads}</td><td>${coinVerdict}</td></tr>
+                <tr><td>Dice Roll</td><td>Face 1</td><td>0.1667</td><td>${diceP1}</td><td>${diceDiff1}</td><td>${diceVerdict}</td></tr>
+                <tr><td>Card Draw</td><td>Ace</td><td>0.0769</td><td>${cardPAce}</td><td>${cardDiff}</td><td>${cardVerdict}</td></tr>
+            `;
+        }
+
+        function exportToExcel() {
+            const wb = XLSX.utils.book_new();
+            
+            // Coin sheet
+            const coinDataArray = [
+                ['Coin Toss Results'],
+                ['Toss Number', 'Result'],
+                ...coinData.results.map((r, i) => [i + 1, r]),
+                [],
+                ['Summary'],
+                ['Total Tosses', coinData.total],
+                ['Heads', coinData.heads],
+                ['Tails', coinData.tails],
+                ['P(Heads) Experimental', coinData.total > 0 ? (coinData.heads / coinData.total).toFixed(4) : '0.0000'],
+                ['P(Heads) Theoretical', '0.5000'],
+                ['Difference', Math.abs(0.5 - (coinData.total > 0 ? coinData.heads / coinData.total : 0)).toFixed(4)]
+            ];
+            const coinSheet = XLSX.utils.aoa_to_sheet(coinDataArray);
+            XLSX.utils.book_append_sheet(wb, coinSheet, 'Coin Results');
+            
+            // Dice sheet
+            const diceDataArray = [
+                ['Dice Roll Results'],
+                ['Roll Number', 'Die 1', diceData.mode === 2 ? 'Die 2' : '', 'Result'],
+                ...diceData.results.map((r, i) => {
+                    if (diceData.mode === 1) {
+                        return [i + 1, r, '', r];
+                    }
+                    return [i + 1, '-', '-', r];
+                }),
+                [],
+                ['Die 1 Frequency'],
+                ['Face', 'Count', 'P(Experimental)', 'P(Theoretical)', 'Difference'],
+                ...diceData.die1Freq.map((count, i) => [
+                    i + 1,
+                    count,
+                    diceData.total > 0 ? (count / diceData.total).toFixed(4) : '0.0000',
+                    '0.1667',
+                    Math.abs(0.1667 - (diceData.total > 0 ? count / diceData.total : 0)).toFixed(4)
+                ]),
+                [],
+                ['Summary'],
+                ['Total Rolls', diceData.total],
+                ['Running Average', diceData.total > 0 ? (diceData.sum / diceData.total).toFixed(2) : '0.00']
+            ];
+            const diceSheet = XLSX.utils.aoa_to_sheet(diceDataArray);
+            XLSX.utils.book_append_sheet(wb, diceSheet, 'Dice Results');
+            
+            // Card sheet
+            const cardDataArray = [
+                ['Card Draw Results'],
+                ['Draw Number', 'Card', 'Suit', 'Replacement'],
+                ...cardData.drawn.map((c, i) => [i + 1, c.rank, c.suit, c.replacement ? 'Yes' : 'No']),
+                [],
+                ['Summary'],
+                ['Total Draws', cardData.totalDraws],
+                ['Cards Remaining', cardData.deck.filter(c => !c.drawn).length]
+            ];
+            const cardSheet = XLSX.utils.aoa_to_sheet(cardDataArray);
+            XLSX.utils.book_append_sheet(wb, cardSheet, 'Card Results');
+            
+            XLSX.writeFile(wb, 'probability_lab_results.xlsx');
+        }
+
+        function exportToCSV() {
+            let csv = 'Experiment,Result,Details\n';
+            
+            coinData.results.forEach((r, i) => {
+                csv += `Coin Toss,${r},Toss ${i + 1}\n`;
+            });
+            
+            diceData.results.forEach((r, i) => {
+                csv += `Dice Roll,${r},Roll ${i + 1}\n`;
+            });
+            
+            cardData.drawn.forEach((c, i) => {
+                csv += `Card Draw,${c.rank} of ${c.suit},Draw ${i + 1} (${c.replacement ? 'with' : 'without'} replacement)\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'probability_lab_results.csv';
+            a.click();
+        }
+
+        function resetAll() {
+            if (confirm('Are you sure you want to reset all data?')) {
+                resetCoin();
+                resetDice();
+                resetCards();
+                
+                // Reset simulator frame counts
+                window.simulatorCoinTosses = 0;
+                window.simulatorDiceRolls = 0;
+                window.simulatorCardsDrawn = 0;
+                
+                // Reset internal state in the simulator iframe if present
+                const iframe = document.getElementById('simulator-iframe');
+                if (iframe && iframe.contentWindow) {
+                    try {
+                        if (typeof iframe.contentWindow.resetCoin === 'function') {
+                            iframe.contentWindow.resetCoin();
+                        }
+                        if (typeof iframe.contentWindow.resetDice === 'function') {
+                            iframe.contentWindow.resetDice();
+                        }
+                        if (typeof iframe.contentWindow.resetCards === 'function') {
+                            iframe.contentWindow.resetCards();
+                        }
+                    } catch (e) {
+                        console.log("Could not reset simulator iframe:", e);
+                    }
+                }
+                
+                updateSessionSummary();
+            }
+        }
+
+        // Initialize
+        initializeDeck();
+        renderCardGrid();
+        updateCardStats();
+        updateExportSummary();
+        
+        // Update export summary when switching to export tab
+        document.querySelector('[data-section="export"]').addEventListener('click', updateExportSummary);
+    </script>
+</body>
+</html>
