@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ── Navbar ──────────────────────────────────────────────────────────────── -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="#">💰 Expense Tracker</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navContent">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link active" href="#" onclick="showSection('dashboard')">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="openAddModal()">Add Expense</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="openCategoriesModal()">Manage Categories</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="openStatsModal()">Quick Statistics</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="openReportModal()">Reports</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="exportCSV()">Export Data</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Toast Container ────────────────────────────────────────────────────── -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:9999" id="toastBox"></div>
+
+<!-- ── Hero Banner ────────────────────────────────────────────────────────── -->
+<section class="hero-banner text-center" id="dashboardSection">
+  <h1 class="display-5 fw-bold text-white mb-0">Expense Tracker System</h1>
+</section>
+
+<!-- ── Filter Bar ─────────────────────────────────────────────────────────── -->
+<div class="container-fluid px-4 mt-3">
+  <div class="row g-2 align-items-center mb-3">
+    <div class="col-auto">
+      <select id="filterCategory" class="form-select form-select-sm">
+        <option selected>All Categories</option>
+      </select>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-sm btn-orange" onclick="applyFilter()">Filter</button>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-sm btn-success" onclick="clearFilter()">Clear</button>
+    </div>
+  </div>
+
+  <!-- ── Main Content ───────────────────────────────────────────────────── -->
+  <div class="row">
+    <!-- Sidebar Buttons -->
+    <div class="col-lg-2 col-md-3 mb-3 sidebar-btns">
+      <div class="d-flex flex-lg-column flex-md-column flex-row flex-wrap gap-2">
+        <button class="btn btn-add-new w-100" onclick="openAddModal()">Add new expense</button>
+        <button class="btn btn-update w-100" onclick="openEditModal()">Update</button>
+        <button class="btn btn-edit w-100" onclick="openEditModal()">Edit</button>
+        <button class="btn btn-delete w-100" onclick="deleteSingle()">Delete</button>
+        <button class="btn btn-delete-all w-100" onclick="deleteAll()">Delete All</button>
+        <button class="btn btn-manage-cat w-100" onclick="openCategoriesModal()">Manage Categories</button>
+        <button class="btn btn-quick-stat w-100" onclick="openStatsModal()">Quick Statistics</button>
+      </div>
+    </div>
+
+    <!-- Expense Table -->
+    <div class="col-lg-10 col-md-9">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0" id="expenseTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Categories</th>
+              <th>Amount (RWF)</th>
+              <th>Description</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="expenseBody">
+            <tr><td colspan="5" class="text-center py-4">No expenses recorded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Bottom Buttons -->
+      <div class="d-flex flex-wrap gap-2 mt-3 mb-4">
+        <button class="btn btn-view-all" onclick="loadExpenses()">View All Expenses</button>
+        <button class="btn btn-export" onclick="exportCSV()">Export Data</button>
+        <button class="btn btn-report" onclick="openReportModal()">Generate Report</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- MODALS                                                                    -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+
+<!-- ── Add Expense Modal ──────────────────────────────────────────────────── -->
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modal-dark">
+      <div class="modal-header modal-header-add">
+        <h5 class="modal-title text-white">Add new Expense</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body modal-body-orange">
+        <div id="addAlert" class="alert alert-warning d-none"></div>
+        <div class="mb-3">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-control input-dark" id="addDate">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Categories</label>
+          <select class="form-select input-dark" id="addCategory"></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Amount (RWF)</label>
+          <input type="number" class="form-control input-dark" id="addAmount" placeholder="Enter amount" min="0">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <input type="text" class="form-control input-dark" id="addDescription" placeholder="Enter description">
+        </div>
+      </div>
+      <div class="modal-footer border-0 d-flex">
+        <button class="btn btn-add-confirm flex-fill me-1" onclick="submitAddExpense()">Add</button>
+        <button class="btn btn-cancel flex-fill ms-1" data-bs-dismiss="modal">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Expense Modal ─────────────────────────────────────────────────── -->
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modal-dark">
+      <div class="modal-header modal-header-add">
+        <h5 class="modal-title text-white">Edit Expense</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body modal-body-orange">
+        <div id="editAlert" class="alert alert-warning d-none"></div>
+        <div class="mb-3">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-control input-dark" id="editDate">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Categories</label>
+          <select class="form-select input-dark" id="editCategory"></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Amount (RWF)</label>
+          <input type="number" class="form-control input-dark" id="editAmount" placeholder="Enter amount" min="0">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <input type="text" class="form-control input-dark" id="editDescription" placeholder="Enter description">
+        </div>
+      </div>
+      <div class="modal-footer border-0 d-flex">
+        <button class="btn btn-orange flex-fill me-1" onclick="submitEditExpense()">Update</button>
+        <button class="btn btn-cancel flex-fill ms-1" data-bs-dismiss="modal">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Manage Categories Modal ────────────────────────────────────────────── -->
+<div class="modal fade" id="categoriesModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-white border-bottom">
+        <h5 class="modal-title text-primary">Update categories</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body modal-body-categories">
+        <div id="catAlert" class="alert alert-warning d-none"></div>
+        <p class="fw-bold mb-2">Current categories:</p>
+        <div class="list-group mb-3 cat-list-scroll" id="categoryList"></div>
+        <p class="fw-bold mb-2">New Categories:</p>
+        <div class="input-group mb-3">
+          <input type="text" class="form-control" id="newCatName" placeholder="Category name">
+          <button class="btn btn-secondary" onclick="addCategoryAction()">Add</button>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-cat-action" onclick="deleteSelectedCategory()">Delete Selected Categories</button>
+          <button class="btn btn-cat-action" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick Statistics Modal ─────────────────────────────────────────────── -->
+<div class="modal fade" id="statsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content modal-dark">
+      <div class="modal-header border-bottom border-secondary">
+        <h5 class="modal-title text-orange">Quick Statistics 📊</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="statsBody">
+        <p class="text-center text-secondary">Loading...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Report Modal ───────────────────────────────────────────────────────── -->
+<div class="modal fade" id="reportModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-white border-bottom">
+        <h5 class="modal-title">Expense Report</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body bg-white">
+        <pre id="reportContent" class="report-pre">Loading...</pre>
+      </div>
+      <div class="modal-footer bg-white border-top d-flex gap-2">
+        <button class="btn btn-outline-primary" onclick="saveReportText()">Save as Text</button>
+        <button class="btn btn-outline-secondary" onclick="printReport()">Print</button>
+        <button class="btn btn-outline-dark" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

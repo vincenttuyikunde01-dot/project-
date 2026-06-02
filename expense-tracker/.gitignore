@@ -1,0 +1,4 @@
+node_modules/
+expense_tracker.db
+*.db-wal
+*.db-shm
